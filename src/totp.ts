@@ -1,64 +1,35 @@
-import { Hmac, HmacAlgorithm } from "./crypto/hmac";
-import { hotp } from "./hotp";
+import type { Hmac } from "./crypto/hmac";
+import { generateCode } from "./hotp";
+import type { HOTPOptions } from "./hotp.options";
 import { SecretKey } from "./key";
-import { getDefaultTOTPOptions, TOTPOptions } from "./totp.options";
-
-const keyLengths = new Map<HmacAlgorithm, number>([
-  [HmacAlgorithm.SHA1, 20],
-  [HmacAlgorithm.SHA256, 32],
-  [HmacAlgorithm.SHA512, 64]
-]);
+import { resolveTOTPOptions } from "./options";
+import type { TOTPOptions } from "./totp.options";
 
 /**
- *
- *
- * @param {Uint8Array} buffer
- * @param {number} length
- * @return {Uint8Array}
- */
-function pad(buffer: Uint8Array, length: number): Uint8Array {
-  const factor = Math.ceil(length / buffer.length);
-  const double = new Uint8Array(buffer.length * factor);
-
-  for (let index = 0; index < factor; index++) {
-    double.set(buffer, buffer.length * index);
-  }
-
-  return double.slice(0, length);
-}
-
-/**
- * Generates TOTP code from secret key and options
- *
- * @export
- * @param {Hmac} hmac
- * @param {TOTPOptions} options
- * @return {Promise<string>}
- * @throws {Error} if HMAC algorithm is invalid. Use {@link HmacAlgorithm} to avoid this
+ * Generates a TOTP code using elapsed time steps since the Unix epoch.
+ * @throws `RangeError` if the time is invalid or before the Unix epoch,
+ * stepSeconds is not a positive safe integer, the secret is empty, the
+ * algorithm is unsupported, or digits is outside the integers 1–10.
  */
 export async function totp(hmac: Hmac, options: TOTPOptions): Promise<string> {
-  const merged = { ...getDefaultTOTPOptions(), ...options };
-  const counter = Math.floor(merged.now.getTime() / 1000 / merged.stepSeconds);
+  return generateCode(hmac, getTimeStepOptions(options));
+}
 
-  let bytes: Uint8Array = new Uint8Array(options.secret.bytes);
-
-  if (merged.pad) {
-    const length = keyLengths.get(merged.algorithm);
-
-    /* istanbul ignore if: invalid algorithms are not used in tests */
-    if (length === undefined) {
-      throw new Error(`Invalid hmac algorithm: "${merged.algorithm}"`);
-    }
-
-    if (bytes.length < length) {
-      bytes = pad(bytes, length);
-    }
+/** @internal */
+export function getTimeStepOptions(
+  options: TOTPOptions
+): Required<HOTPOptions> {
+  const { secret, algorithm, digits, now, stepSeconds } =
+    resolveTOTPOptions(options);
+  const time = now?.getTime?.();
+  if (!Number.isFinite(time) || time < 0) {
+    throw new RangeError("now must be a valid date at or after the Unix epoch");
   }
 
-  return await hotp(hmac, {
-    secret: new SecretKey(bytes),
-    algorithm: merged.algorithm,
-    digits: merged.digits,
-    counter
-  });
+  return {
+    secret: new SecretKey(new Uint8Array(secret.bytes)),
+    algorithm,
+    digits,
+    counter: Math.floor(time / 1000 / stepSeconds)
+  };
 }

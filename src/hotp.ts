@@ -1,31 +1,31 @@
-/* istanbul ignore */
 import { getBigIntBytes } from "./bytes";
 import type { Hmac } from "./crypto/hmac";
-import { HOTPOptions, getDefaultHOTPOptions } from "./hotp.options";
+import type { HOTPOptions } from "./hotp.options";
+import { resolveHOTPOptions } from "./options";
 
 /**
- * Generates HOTP code from secret key, counter and options
- *
- * @export
- * @param {Hmac} hmac
- * @param {HOTPOptions} options
- * @return {Promise<string>}
+ * Generates a fixed-width HOTP code for the supplied counter.
+ * @throws `RangeError` if the counter is not a non-negative safe integer, the secret is
+ * empty, the algorithm is unsupported, or digits is outside the integers 1–10.
  */
 export async function hotp(hmac: Hmac, options: HOTPOptions): Promise<string> {
-  const merged = { ...getDefaultHOTPOptions(), ...options };
+  return generateCode(hmac, resolveHOTPOptions(options));
+}
 
-  const digest = await hmac(
-    merged.algorithm,
-    merged.secret.bytes,
-    getBigIntBytes(merged.counter)
-  );
+/** @internal */
+export async function generateCode(
+  hmac: Hmac,
+  { algorithm, secret, counter, digits }: Required<HOTPOptions>
+): Promise<string> {
+  const digest = await hmac(algorithm, secret.bytes, getBigIntBytes(counter));
 
-  // Truncates offset to 0-15
+  // RFC 4226 section 5.3, dynamic truncation within the returned byte view.
   const offset = digest[digest.length - 1] & 0xf;
-  const view = new DataView(digest.buffer);
-
-  // Truncates unsigned int 32 to signed int 32
-  // 0x7fffffff - is max int32 value
+  const view = new DataView(
+    digest.buffer,
+    digest.byteOffset,
+    digest.byteLength
+  );
   const binary = view.getUint32(offset) & 0x7f_ff_ff_ff;
-  return binary.toString().slice(-merged.digits);
+  return binary.toString().slice(-digits).padStart(digits, "0");
 }

@@ -1,0 +1,82 @@
+name: Publish to npm
+
+on:
+  release:
+    types: [published]
+
+permissions: {}
+
+concurrency:
+  group: npm-publish-${{ github.ref }}
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Check release version
+        env:
+          IS_PRERELEASE: ${{ github.event.release.prerelease }}
+        run: |
+          node <<'NODE'
+          const { version } = require('./package.json');
+          const expectedTag = `v${version}`;
+          if (process.env.GITHUB_REF_NAME !== expectedTag) {
+            throw new Error(`Release tag must be ${expectedTag}`);
+          }
+          const isPrerelease = version.split('+')[0].includes('-');
+          if (isPrerelease !== (process.env.IS_PRERELEASE === 'true')) {
+            throw new Error('GitHub prerelease status must match the package version');
+          }
+          NODE
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run check:docs
+
+      - name: Build and verify the npm tarball
+        run: |
+          mkdir -p "$RUNNER_TEMP/otp-package"
+          npm pack --pack-destination "$RUNNER_TEMP/otp-package"
+          npm run test:package -- "$RUNNER_TEMP"/otp-package/*.tgz
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: npm-package
+          path: ${{ runner.temp }}/otp-package/*.tgz
+          if-no-files-found: error
+
+  publish:
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+
+    steps:
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: npm-package
+          path: ${{ runner.temp }}/otp-package
+
+      - name: Publish with npm Trusted Publishing
+        env:
+          NPM_DIST_TAG: ${{ github.event.release.prerelease && 'next' || 'latest' }}
+        run: npm publish "$RUNNER_TEMP"/otp-package/*.tgz --ignore-scripts --provenance --access public --tag "$NPM_DIST_TAG"

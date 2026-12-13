@@ -1,6 +1,7 @@
 import { HmacAlgorithm } from "./crypto/hmac";
 import { SecretKey } from "./key";
 
+/** Shared secret, event counter and formatting options for HOTP. */
 export type HOTPOptions = {
   /**
    * Secret key
@@ -13,26 +14,19 @@ export type HOTPOptions = {
   counter: number;
 
   /**
-   * Count of digits.
-   * - Any other than `6` is not supported by Google Authenticator
+   * Number of digits, an integer from 1 to 10.
    * @default 6
    */
   digits?: number;
 
   /**
    * Hash algorithms for generating new codes.
-   * - Any other than `sha1` is not supported by Google Authenticator
    * @default "sha1"
    */
   algorithm?: HmacAlgorithm;
 };
 
-/**
- *
- *
- * @export
- * @return {*}  {Required<HOTPOptions>}
- */
+/** Returns the HOTP defaults with an empty placeholder secret. */
 export function getDefaultHOTPOptions(): Required<HOTPOptions> {
   return {
     algorithm: HmacAlgorithm.SHA1,

@@ -1,4 +1,3 @@
-/* eslint-disable unicorn/prefer-code-point */
 const charTable = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
 const byteTable = new Uint8Array([
   0xff, 0xff, 0x1a, 0x1b, 0x1c, 0x1d, 0x1e, 0x1f, 0xff, 0xff, 0xff, 0xff, 0xff,
@@ -33,7 +32,7 @@ export function encode(plain: Uint8Array, { pad = true } = {}): string {
   let index = 0;
   let encodedIndex = 0;
   let shiftIndex = 0;
-  let digit = 0;
+  let digit: number;
   const encoded = Array.from<number>({ length: quintetCount(plain) * 8 });
   /* byte by byte isn't as pretty as quintet by quintet but tests a bit
         faster. will have to revisit. */
@@ -55,7 +54,6 @@ export function encode(plain: Uint8Array, { pad = true } = {}): string {
     encodedIndex++;
   }
 
-  /* istanbul ignore if: padding not used in tests */
   if (pad) {
     for (index = encodedIndex; index < encoded.length; index++) {
       encoded[+index] = 0x3d; // '='.charCodeAt(0)
@@ -75,47 +73,48 @@ export function encode(plain: Uint8Array, { pad = true } = {}): string {
  * @return {Uint8Array}  {Uint8Array}
  */
 export function decode(encoded: string): Uint8Array {
-  let shiftIndex = 0;
-  let plainDigit = 0;
-  let plainChar = 0;
-  let plainPos = 0;
+  const invalidInput = "Invalid input - it is not base32 encoded string";
+  const paddingStart = encoded.indexOf("=");
+  const dataLength = paddingStart === -1 ? encoded.length : paddingStart;
+  const tailLength = dataLength % 8;
 
-  const decoded = new Uint8Array(Math.ceil((encoded.length * 5) / 8));
-  const chars = encoded.split("").map((char) => char.charCodeAt(0));
+  if (![0, 2, 4, 5, 7].includes(tailLength)) {
+    throw new Error(invalidInput);
+  }
 
-  /* byte by byte isn't as pretty as octet by octet but tests a bit
-        faster. will have to revisit. */
-  for (let index = 0; index < encoded.length; index++) {
-    /* istanbul ignore if: padding not used in tests */
-    if (chars[+index] === 0x3d) {
-      // '='
-      break;
-    }
-    const encodedByte = chars[+index] - 0x30;
+  if (paddingStart !== -1) {
+    const padding = encoded.slice(paddingStart);
 
-    /* istanbul ignore else: invalid input not used in tests */
-    if (encodedByte < byteTable.length) {
-      plainDigit = byteTable[+encodedByte];
-      if (shiftIndex <= 3) {
-        shiftIndex = (shiftIndex + 5) % 8;
-        if (shiftIndex === 0) {
-          plainChar |= plainDigit;
-          decoded[+plainPos] = plainChar;
-          plainPos++;
-          plainChar = 0;
-        } else {
-          plainChar |= 0xff & (plainDigit << (8 - shiftIndex));
-        }
-      } else {
-        shiftIndex = (shiftIndex + 5) % 8;
-        plainChar |= 0xff & (plainDigit >>> shiftIndex);
-        decoded[+plainPos] = plainChar;
-        plainPos++;
-        plainChar = 0xff & (plainDigit << (8 - shiftIndex));
-      }
-    } else {
-      throw new Error("Invalid input - it is not base32 encoded string");
+    if (
+      tailLength === 0 ||
+      padding.length !== 8 - tailLength ||
+      /[^=]/.test(padding)
+    ) {
+      throw new Error(invalidInput);
     }
   }
-  return decoded.slice(0, plainPos);
+
+  const decoded = new Uint8Array(Math.floor((dataLength * 5) / 8));
+  let pending = 0;
+  let pendingBits = 0;
+  let outputIndex = 0;
+
+  for (let index = 0; index < dataLength; index++) {
+    const digit = byteTable[encoded.charCodeAt(index) - 0x30];
+
+    if (digit === undefined || digit === 0xff) {
+      throw new Error(invalidInput);
+    }
+
+    pending = (pending << 5) | digit;
+    pendingBits += 5;
+
+    if (pendingBits >= 8) {
+      pendingBits -= 8;
+      decoded[outputIndex++] = pending >>> pendingBits;
+      pending &= (1 << pendingBits) - 1;
+    }
+  }
+
+  return decoded;
 }
