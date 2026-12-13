@@ -1,45 +1,30 @@
 import type { Hmac } from "./crypto/hmac";
 import { hotp } from "./hotp";
 import type { HOTPOptions } from "./hotp.options";
+import { validateCounter } from "./options";
 import { getKeyUri } from "./uri";
 
-/**
- *
- *
- * @export
- * @class HOTP
- */
+/** Generates and checks HOTP codes using a shared set of options. */
 export class HOTP {
-  /**
-   * Creates an instance of HOTP.
-   * @param {Hmac} _hmac
-   * @param {HOTPOptions} options
-   * @memberof HOTP
-   */
+  /** Stores the crypto adapter and options for subsequent calls. */
   constructor(
     private readonly _hmac: Hmac,
     public options: HOTPOptions
   ) {}
 
   /**
-   *
-   *
-   * @param {string} name
-   * @param {string} issuer
-   * @return {string}  {string}
-   * @memberof HOTP
+   * Creates an enrollment URI for this account.
+   * Warns when the account name or issuer contains a colon.
+   * @throws `RangeError` if the counter, secret, algorithm or digit count is invalid.
+   * @throws `URIError` if the issuer or account contains an unpaired surrogate.
    */
   getUri(name: string, issuer: string): string {
-    return getKeyUri({ type: "hotp", name, issuer, ...this.options });
+    return getKeyUri({ ...this.options, type: "hotp", name, issuer });
   }
 
   /**
-   *
-   *
-   * @param {string} code
-   * @param {Partial<HOTPOptions>} [overrides]
-   * @return {Promise<boolean>}  {Promise<boolean>}
-   * @memberof HOTP
+   * Checks a code using the configured options and any per-call overrides.
+   * @throws `RangeError` if the counter, secret, algorithm or digit count is invalid.
    */
   async checkCode(
     code: string,
@@ -49,22 +34,20 @@ export class HOTP {
   }
 
   /**
-   *
-   * @param {Partial<HOTPOptions>} [overrides={}]
-   * @return {Promise<string>} {Promise<string>}
-   * @memberof HOTP
+   * Generates a code using the configured options and any per-call overrides.
+   * @throws `RangeError` if the counter, secret, algorithm or digit count is invalid.
    */
   async generateCode(overrides: Partial<HOTPOptions> = {}): Promise<string> {
     return await hotp(this._hmac, { ...this.options, ...overrides });
   }
 
   /**
-   *
-   *
-   * @return {number} next value of the counter
-   * @memberof HOTP
+   * Advances the counter and returns its new value.
+   * @throws `RangeError` if the current or next counter is outside the non-negative safe integers.
    */
   increment(): number {
+    validateCounter(this.options.counter);
+    validateCounter(this.options.counter + 1);
     return ++this.options.counter;
   }
 }

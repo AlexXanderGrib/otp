@@ -1,58 +1,69 @@
 import type { Hmac } from "./crypto/hmac";
-import { totp } from "./totp";
+import { generateCode } from "./hotp";
+import { getTimeStepOptions, totp } from "./totp";
 import type { TOTPOptions } from "./totp.options";
 import { getKeyUri } from "./uri";
 
-/**
- *
- *
- * @export
- * @class TOTP
- */
+const maxWindow = 10;
+
+/** Generates and checks TOTP codes using a shared set of options. */
 export class TOTP {
-  /**
-   * Creates an instance of TOTP.
-   * @param {Hmac} _hmac
-   * @param {TOTPOptions} options
-   * @memberof TOTP
-   */
+  /** Stores the crypto adapter and options for subsequent calls. */
   constructor(
     private readonly _hmac: Hmac,
     public options: TOTPOptions
   ) {}
 
   /**
-   *
-   *
-   * @param {string} name
-   * @param {string} issuer
-   * @return {string}  {string}
-   * @memberof TOTP
+   * Creates an enrollment URI for this account.
+   * Warns when the account name or issuer contains a colon.
+   * @throws `RangeError` if the period, secret, algorithm or digit count is invalid.
+   * @throws `URIError` if the issuer or account contains an unpaired surrogate.
    */
   getUri(name: string, issuer: string): string {
-    return getKeyUri({ type: "totp", name, issuer, ...this.options });
+    return getKeyUri({ ...this.options, type: "totp", name, issuer });
   }
 
   /**
-   *
-   *
-   * @param {string} code
-   * @param {Partial<TOTPOptions>} [overrides]
-   * @return {Promise<boolean>}  {Promise<boolean>}
-   * @memberof TOTP
+   * Checks the current time step and up to `window` earlier and later steps.
+   * The default window is zero. Overrides apply to this check only.
+   * @throws `RangeError` if the window is outside the integers 0–10.
+   * @throws `RangeError` if the date, period, secret, algorithm or digit count is invalid.
    */
   async checkCode(
     code: string,
     overrides?: Partial<TOTPOptions>
   ): Promise<boolean> {
-    return code === (await this.generateCode(overrides));
+    const options = { ...this.options, ...overrides };
+    const { window = 0 } = options;
+    if (!Number.isInteger(window) || window < 0 || window > maxWindow) {
+      throw new RangeError(`window must be an integer from 0 to ${maxWindow}`);
+    }
+    if (window === 0) return code === (await this.generateCode(overrides));
+
+    // Capture one instant even if the HMAC adapter spans a step boundary.
+    const current = getTimeStepOptions(options);
+    if (code === (await generateCode(this._hmac, current))) return true;
+
+    for (let distance = 1; distance <= window; distance++) {
+      for (const counter of [
+        current.counter - distance,
+        current.counter + distance
+      ]) {
+        if (counter < 0) continue;
+        const candidate = await generateCode(this._hmac, {
+          ...current,
+          counter
+        });
+        if (code === candidate) return true;
+      }
+    }
+    return false;
   }
 
   /**
-   *
-   * @param {Partial<TOTPOptions>} [overrides={}]
-   * @return {Promise<string>} {Promise<string>}
-   * @memberof TOTP
+   * Generates a code using the configured options and any per-call overrides.
+   * @throws `RangeError` if the date, period, secret, algorithm or digit count is invalid.
    */
   async generateCode(overrides: Partial<TOTPOptions> = {}): Promise<string> {
     return await totp(this._hmac, { ...this.options, ...overrides });
