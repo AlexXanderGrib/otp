@@ -1,0 +1,16 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "otp-io",
+  "description": "Zero-dependency TypeScript library for TOTP and HOTP in Node.js and browsers. Generate and verify codes, parse and build otpauth:// URIs for Google Authenticator.",
+  "excludeFolders": [
+    ".github",
+    "node_modules",
+    "dist",
+    "site"
+  ],
+  "excludeFiles": [
+    "CODE_OF_CONDUCT.md",
+    "CONTRIBUTING.md",
+    "SECURITY.md"
+  ]
+}

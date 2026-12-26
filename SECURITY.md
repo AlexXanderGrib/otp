@@ -1,17 +1,17 @@
 # Security policy
 
-Only supported version is latest one.
+Only the latest release receives security fixes.
 
-This library employs multiple measures to reduce security threats:
+## Reporting a vulnerability
 
-1. Automated testing
-2. Reducing of dependencies count
-3. [`eslint-plugin-security`](https://github.com/nodesecurity/eslint-plugin-security)
-4. Code scanning github workflow
+Contact [Alexander Gribochkin](https://github.com/AlexXanderGrib) privately by
+[email](mailto:me@alexxgrib.me) or [Telegram](https://t.me/AlexXanderGrib).
+Include the affected version, runtime and steps to reproduce using test data.
+Keep real secrets, enrollment URIs and live codes out of reports.
 
-## Security contact
+## Checks in this repository
 
-[Alexander Gribochkin](https://github.com/AlexXanderGrib)
-
-- ✉️ Email: me@alexxgrib.me
-- 🛩️ Telegram: [@AlexXanderGrib](https://t.me/AlexXanderGrib)
+The [test workflow](https://github.com/AlexXanderGrib/otp/actions/workflows/test.yml)
+runs TypeScript, ESLint, formatting checks, tests with coverage and a documentation
+check. It also tests the installed npm tarball and bundles a browser entry.
+The package has no runtime dependencies.

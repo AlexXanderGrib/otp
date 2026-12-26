@@ -14,7 +14,7 @@ npm install otp-io
 
 Requires Node.js `^20.19.0 || >=22.12.0` or a browser with ES2022 and Web Crypto support.
 
-[Quick start](https://otp.xxhax.com/) · [API reference](https://otp.xxhax.com/api/) · [Node.js and browser adapters](#nodejs-and-browser-adapters) · [Upgrade to v2](#upgrading-to-v2) · [Changelog](./CHANGELOG.md)
+[Quick start](https://otp.xxhax.com/) · [API reference](https://otp.xxhax.com/api/) · [Node.js and browser adapters](#nodejs-and-browser-adapters) · [Migration guide](https://otp.xxhax.com/migration/) · [Upgrade to v2](#upgrading-to-v2) · [Changelog](./CHANGELOG.md)
 
 | Task | API |
 | --- | --- |

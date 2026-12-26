@@ -30,3 +30,9 @@
 
 - HOTP and TOTP preserve leading zeros and use the full counter, including values above 32 bits. Store codes as strings.
 - The [Markdown API reference](https://github.com/AlexXanderGrib/otp/blob/main/docs/api/README.md) is generated from JSDoc and checked in CI and before publishing.
+
+## 1.2.8 (2026-12-26)
+
+- Reduced the npm download by bundling and minifying JavaScript and excluding source files, tests, coverage and contributor guides.
+- Kept the 1.2.x API, including the 10-byte default for `generateKey`, CommonJS and ESM entry points, and Node.js and browser adapters.
+- Updated the [homepage](https://otp.xxhax.com/), API reference, development tools and CI actions.
