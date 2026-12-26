@@ -1,0 +1,18 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    # TypeDoc 0.28 and typescript-eslint 8 require the TypeScript 6 compiler API.
+    ignore:
+      - dependency-name: typescript
+        versions: ["7.x"]
+    groups:
+      development:
+        dependency-type: development
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

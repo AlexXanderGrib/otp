@@ -1,3 +1,4 @@
+import { describe, expect, test } from "vitest";
 import { HmacAlgorithm, SecretKey, HOTP } from "../index";
 import { hmac } from "../crypto-node";
 import { Buffer } from "buffer";

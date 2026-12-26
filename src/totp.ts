@@ -9,13 +9,7 @@ const keyLengths = new Map<HmacAlgorithm, number>([
   [HmacAlgorithm.SHA512, 64]
 ]);
 
-/**
- *
- *
- * @param {Uint8Array} buffer
- * @param {number} length
- * @return {Uint8Array}
- */
+/** Repeats the key to fill the requested number of bytes. */
 function pad(buffer: Uint8Array, length: number): Uint8Array {
   const factor = Math.ceil(length / buffer.length);
   const double = new Uint8Array(buffer.length * factor);
@@ -27,15 +21,7 @@ function pad(buffer: Uint8Array, length: number): Uint8Array {
   return double.slice(0, length);
 }
 
-/**
- * Generates TOTP code from secret key and options
- *
- * @export
- * @param {Hmac} hmac
- * @param {TOTPOptions} options
- * @return {Promise<string>}
- * @throws {Error} if HMAC algorithm is invalid. Use {@link HmacAlgorithm} to avoid this
- */
+/** Generates a TOTP code for the supplied secret and time. */
 export async function totp(hmac: Hmac, options: TOTPOptions): Promise<string> {
   const merged = { ...getDefaultTOTPOptions(), ...options };
   const counter = Math.floor(merged.now.getTime() / 1000 / merged.stepSeconds);

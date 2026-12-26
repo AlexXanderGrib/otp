@@ -3,44 +3,20 @@ import { hotp } from "./hotp";
 import type { HOTPOptions } from "./hotp.options";
 import { getKeyUri } from "./uri";
 
-/**
- *
- *
- * @export
- * @class HOTP
- */
+/** Generates and checks HOTP codes with a shared set of options. */
 export class HOTP {
-  /**
-   * Creates an instance of HOTP.
-   * @param {Hmac} _hmac
-   * @param {HOTPOptions} options
-   * @memberof HOTP
-   */
+  /** Stores the crypto adapter and options for subsequent calls. */
   constructor(
     private readonly _hmac: Hmac,
     public options: HOTPOptions
   ) {}
 
-  /**
-   *
-   *
-   * @param {string} name
-   * @param {string} issuer
-   * @return {string}  {string}
-   * @memberof HOTP
-   */
+  /** Creates an enrollment URI for this account. */
   getUri(name: string, issuer: string): string {
     return getKeyUri({ type: "hotp", name, issuer, ...this.options });
   }
 
-  /**
-   *
-   *
-   * @param {string} code
-   * @param {Partial<HOTPOptions>} [overrides]
-   * @return {Promise<boolean>}  {Promise<boolean>}
-   * @memberof HOTP
-   */
+  /** Checks a code using the configured options and any per-call overrides. */
   async checkCode(
     code: string,
     overrides?: Partial<HOTPOptions>
@@ -48,22 +24,12 @@ export class HOTP {
     return code === (await this.generateCode(overrides));
   }
 
-  /**
-   *
-   * @param {Partial<HOTPOptions>} [overrides={}]
-   * @return {Promise<string>} {Promise<string>}
-   * @memberof HOTP
-   */
+  /** Generates a code using the configured options and any per-call overrides. */
   async generateCode(overrides: Partial<HOTPOptions> = {}): Promise<string> {
     return await hotp(this._hmac, { ...this.options, ...overrides });
   }
 
-  /**
-   *
-   *
-   * @return {number} next value of the counter
-   * @memberof HOTP
-   */
+  /** Advances the counter and returns its new value. */
   increment(): number {
     return ++this.options.counter;
   }

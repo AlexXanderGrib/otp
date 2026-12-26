@@ -1,8 +1,9 @@
+import { describe, expect, test } from "vitest";
 import { hmac } from "../crypto-node";
 import { importKey } from "../key.actions";
 import { TOTP } from "../totp.class";
 
-describe("Google Authenticator Compatability", () => {
+describe("Google Authenticator compatibility", () => {
   test("Short Secret", async () => {
     const now = new Date(1_676_775_285_396);
     const secret = importKey("2XHHO3OW7NZZO5WX");

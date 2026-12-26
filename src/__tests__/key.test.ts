@@ -1,3 +1,4 @@
+import { describe, expect, test } from "vitest";
 import { SecretKey, importKey, exportKey, generateKey } from "..";
 import { randomBytes } from "../crypto-node";
 

@@ -2,32 +2,47 @@ name: Test
 
 on:
   push:
-    branches: [main]
+    branches: [main, release/1.2.8]
   pull_request:
-    branches: [main]
+    branches: [main, release/1.2.8]
+
+permissions:
+  contents: read
 
 jobs:
   test:
-    name: Run tests
+    name: Test on Node ${{ matrix.node }}
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [22, 24, 26]
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - name: Install dependencies
-        run: yarn
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
 
-      - name: Run jest
-        run: yarn --coverage
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test -- --coverage
+      - run: npm run check:docs
+
+      - name: Test the npm tarball
+        run: |
+          mkdir -p "$RUNNER_TEMP/otp-package"
+          npm pack --pack-destination "$RUNNER_TEMP/otp-package"
+          npm run test:package -- "$RUNNER_TEMP"/otp-package/*.tgz
 
       - name: Upload coverage to Codecov
-        run: npx codecov
+        if: matrix.node == 24 && env.CODECOV_TOKEN != ''
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         env:
           CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
-
-      # Only if needed
-      # - name: Upload coverage to Codacy
-      #   run: bash <(curl -Ls https://coverage.codacy.com/get.sh)
-      #   env:
-      #     CODACY_PROJECT_TOKEN: ${{ secrets.CODACY_PROJECT_TOKEN }}
+        with:
+          files: coverage/lcov.info

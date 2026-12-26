@@ -1,14 +1,23 @@
+/**
+ * Generate and check HOTP and TOTP codes, manage secrets and build enrollment URIs.
+ * @module otp-io
+ */
+
 export { SecretKey } from "./key";
 export { exportKey, generateKey, importKey } from "./key.actions";
-export { Hmac, HmacAlgorithm } from "./crypto/hmac";
-export { RandomBytes } from "./crypto/random";
+export type { Hmac } from "./crypto/hmac";
+export { HmacAlgorithm } from "./crypto/hmac";
+export type { RandomBytes } from "./crypto/random";
 
 export { hotp } from "./hotp";
 export { HOTP } from "./hotp.class";
-export { HOTPOptions, getDefaultHOTPOptions } from "./hotp.options";
+export type { HOTPOptions } from "./hotp.options";
+export { getDefaultHOTPOptions } from "./hotp.options";
 
 export { totp } from "./totp";
 export { TOTP } from "./totp.class";
-export { TOTPOptions, getDefaultTOTPOptions } from "./totp.options";
+export type { TOTPOptions } from "./totp.options";
+export { getDefaultTOTPOptions } from "./totp.options";
 
-export { getKeyUri, UriOptions } from "./uri";
+export { getKeyUri } from "./uri";
+export type { UriOptions } from "./uri";

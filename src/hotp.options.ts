@@ -27,12 +27,7 @@ export type HOTPOptions = {
   algorithm?: HmacAlgorithm;
 };
 
-/**
- *
- *
- * @export
- * @return {*}  {Required<HOTPOptions>}
- */
+/** Returns the HOTP defaults with an empty placeholder secret. */
 export function getDefaultHOTPOptions(): Required<HOTPOptions> {
   return {
     algorithm: HmacAlgorithm.SHA1,

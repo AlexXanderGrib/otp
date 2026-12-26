@@ -3,14 +3,7 @@ import { getBigIntBytes } from "./bytes";
 import type { Hmac } from "./crypto/hmac";
 import { HOTPOptions, getDefaultHOTPOptions } from "./hotp.options";
 
-/**
- * Generates HOTP code from secret key, counter and options
- *
- * @export
- * @param {Hmac} hmac
- * @param {HOTPOptions} options
- * @return {Promise<string>}
- */
+/** Generates an HOTP code for the supplied secret and counter. */
 export async function hotp(hmac: Hmac, options: HOTPOptions): Promise<string> {
   const merged = { ...getDefaultHOTPOptions(), ...options };
 

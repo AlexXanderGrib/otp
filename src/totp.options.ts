@@ -44,12 +44,7 @@ export type TOTPOptions = {
   pad?: boolean;
 };
 
-/**
- *
- *
- * @export
- * @return {*}  {Required<TOTPOptions>}
- */
+/** Returns the TOTP defaults with an empty placeholder secret. */
 export function getDefaultTOTPOptions(): Required<TOTPOptions> {
   return {
     algorithm: HmacAlgorithm.SHA1,

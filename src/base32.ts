@@ -1,4 +1,3 @@
-/* eslint-disable unicorn/prefer-code-point */
 const charTable = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
 const byteTable = new Uint8Array([
   0xff, 0xff, 0x1a, 0x1b, 0x1c, 0x1d, 0x1e, 0x1f, 0xff, 0xff, 0xff, 0xff, 0xff,
@@ -33,7 +32,7 @@ export function encode(plain: Uint8Array, { pad = true } = {}): string {
   let index = 0;
   let encodedIndex = 0;
   let shiftIndex = 0;
-  let digit = 0;
+  let digit: number;
   const encoded = Array.from<number>({ length: quintetCount(plain) * 8 });
   /* byte by byte isn't as pretty as quintet by quintet but tests a bit
         faster. will have to revisit. */
@@ -76,7 +75,6 @@ export function encode(plain: Uint8Array, { pad = true } = {}): string {
  */
 export function decode(encoded: string): Uint8Array {
   let shiftIndex = 0;
-  let plainDigit = 0;
   let plainChar = 0;
   let plainPos = 0;
 
@@ -95,7 +93,7 @@ export function decode(encoded: string): Uint8Array {
 
     /* istanbul ignore else: invalid input not used in tests */
     if (encodedByte < byteTable.length) {
-      plainDigit = byteTable[+encodedByte];
+      const plainDigit = byteTable[+encodedByte];
       if (shiftIndex <= 3) {
         shiftIndex = (shiftIndex + 5) % 8;
         if (shiftIndex === 0) {

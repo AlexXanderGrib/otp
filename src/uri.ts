@@ -3,6 +3,7 @@ import { TOTPOptions, getDefaultTOTPOptions } from "./totp.options";
 import { exportKey } from "./key.actions";
 import type { HmacAlgorithm } from "./crypto/hmac";
 
+/** @inline */
 type CommonOptions = {
   issuer: string;
   name: string;
@@ -12,13 +13,7 @@ export type UriOptions =
   | ({ type: "hotp" } & CommonOptions & HOTPOptions)
   | ({ type: "totp" } & CommonOptions & TOTPOptions);
 
-/**
- *
- *
- * @export
- * @param {UriOptions} options
- * @return {string}  {string}
- */
+/** Creates an otpauth enrollment URI containing the shared secret. */
 export function getKeyUri(options: UriOptions): string {
   const title = options.issuer
     ? `${encodeURIComponent(options.issuer)}:${encodeURIComponent(

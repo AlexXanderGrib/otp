@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100" role="img" aria-labelledby="title">
+  <title id="title">OTP io</title>
+  <rect width="100" height="100" fill="#5046E5"/>
+  <g fill="white" fill-rule="evenodd">
+    <path d="M23 56C13 56 8 63 8 73s5 17 15 17 15-7 15-17-5-17-15-17Zm0 7c5 0 7 4 7 10s-2 10-7 10-7-4-7-10 2-10 7-10Z"/>
+    <path d="M39 57h27v7h-9.5v25h-8V64H39Z"/>
+    <path d="M69 57h13c8 0 12 4 12 11s-4 11-12 11h-5v10h-8Zm8 6.5v9h5c3 0 4.5-1.5 4.5-4.5S85 63.5 82 63.5Z"/>
+  </g>
+</svg>
