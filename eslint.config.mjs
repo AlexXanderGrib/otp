@@ -5,7 +5,12 @@ import tseslint from "typescript-eslint";
 export default defineConfig(
   js.configs.recommended,
   {
-    files: ["site/client.js"],
+    files: [
+      "site/client.js",
+      "site/codes.js",
+      "site/qr.js",
+      "site/tool-common.js"
+    ],
     languageOptions: {
       globals: {
         document: "readonly",
@@ -14,7 +19,10 @@ export default defineConfig(
         localStorage: "readonly",
         navigator: "readonly",
         setTimeout: "readonly",
-        fetch: "readonly"
+        fetch: "readonly",
+        URL: "readonly",
+        Blob: "readonly",
+        clearTimeout: "readonly"
       }
     },
     rules: { "no-empty": ["error", { allowEmptyCatch: true }] }

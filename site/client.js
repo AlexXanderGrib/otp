@@ -114,6 +114,7 @@ document.addEventListener("keydown", (event) => {
   }
   if (
     !dialog.open &&
+    !event.target.closest("input, textarea, select") &&
     (event.key === "/" ||
       ((event.ctrlKey || event.metaKey) && event.key === "k"))
   ) {

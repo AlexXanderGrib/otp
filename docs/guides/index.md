@@ -49,3 +49,7 @@ See [Node.js and Web Crypto](runtimes.md) for adapter selection or browse the [A
 ## Switching libraries
 
 Compare [otplib and otp-io](from-otplib.md) or [OTPAuth and otp-io](from-otpauth.md). Each guide runs a fixed example through both APIs and explains how to preserve existing enrollments.
+
+## 2FA tools
+
+Try two-factor authentication in the browser with public test data. Use the [2FA code generator](2fa-generator.md) to see a time-based OTP refresh, or build an enrollment link in the [2FA QR code generator](otpauth-qr-code.md).

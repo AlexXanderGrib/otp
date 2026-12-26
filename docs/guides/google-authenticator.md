@@ -43,3 +43,5 @@ export function confirmEnrollment(key: SecretKey, code: string) {
 ```
 
 Await the result. On success, activate the pending key, consume the code and provide a recovery method. Expire unused pending enrollments and throttle retries. See [TOTP verification](totp.md#verify-on-the-server) for later sign-ins.
+
+Use the [2FA QR code generator](otpauth-qr-code.md) to test a setup link and preview the QR code with sample data.

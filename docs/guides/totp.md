@@ -48,3 +48,5 @@ console.log(await token.checkCode("287082", { now, window: 1 })); // true
 ```
 
 A [window](../api/otp-io/type-aliases/TOTPOptions.md#window) counts steps in each direction, from 0 to 10. Each step lasts `stepSeconds` seconds. Larger windows accept more codes and require up to `2 * window + 1` HMAC operations. Use the smallest tolerance your users need. Overrides affect just that call.
+
+Try the [live 2FA code generator](2fa-generator.md) to see exactly when a TOTP expires.

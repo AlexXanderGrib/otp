@@ -17,6 +17,14 @@ npx wrangler@4.177.0 dev --local
 - `npm run check:site` also checks local links, fragments, titles, canonical URLs and sitemap entries. It compiles the TypeScript fences from the guides and README, executes them and checks console output against trailing comments. Use only public test data. Avoid logging generated keys and enrollment URIs.
 - Test both example modes, search with the slash shortcut and mobile navigation. Without JavaScript, the two examples and expected outputs are visible together. The site uses a local Inter font with its license at [/inter-license.txt](https://otp.xxhax.com/inter-license.txt).
 
+## Test the 2FA tools
+
+The two guides under /tools/ include static instructions and code examples. Only these pages load the interactive controls. Keep the QR dependency in devDependencies and ship its MIT license with the static site. Avoid analytics, form submissions and storage of keys or enrollment links.
+
+- At /tools/2fa-generator/, use the public example. With the clock set to 59 seconds since the Unix epoch, expect 287082 with one second left. Check rollover, an invalid row between valid rows and copying codes in input order.
+- At /tools/otpauth-qr-code/, decode the example SVG offline and compare it to the example URI. Switch to HOTP and check that the counter replaces the period. Clear the fields and check that the download and setup link disappear.
+- Check both pages in the network inspector. Editing values and generating codes should make no HTTP requests. Test narrow screens and right-to-left labels. Use public examples only.
+
 ## Publish
 
 Deploy the static assets to the existing **otp-io** Cloudflare Worker using an authorized Wrangler session for the account that owns xxhax.com. The custom domain **otp.xxhax.com** is managed in Workers & Pages under Settings → Domains & Routes. The Workers subdomain and preview URLs are disabled. The Yandex ownership TXT record must remain on the subdomain.

@@ -1,3 +1,4 @@
+import { toolPanel, toolMessages } from "./tool-ui.mjs";
 import { locales, alternates } from "./i18n.mjs";
 import MarkdownIt from "markdown-it";
 const esc = new MarkdownIt().utils.escapeHtml;
@@ -14,6 +15,8 @@ export const themeScript = `(() => {
 const paths = {
   globe:
     "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M3 12h18M12 3c5 5 5 13 0 18-5-5-5-13 0-18",
+  lock: "M6 10h12v11H6z M8 10V7a4 4 0 0 1 8 0v3M12 14v3",
+  download: "M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5",
   copy: "M8 8h12v13H8z M15 5V3H3v13h2",
   run: "M6 4l13 8-13 8z",
   menu: "M3 6h18M3 12h18M3 18h18",
@@ -57,6 +60,13 @@ export function render({
       unavailable: "Search unavailable. Use the navigation links."
     }).map(([k, v]) => [k, t(v)])
   );
+  if (page.tool) {
+    Object.assign(feedback, toolMessages(page.tool, t));
+    content = content.replace(
+      "</p>",
+      () => "</p>" + toolPanel(page.tool, label, icon)
+    );
+  }
   const list = [...pages.values()];
   const guides = list.filter((p) => p.guide);
   const api = list.filter((p) => !p.guide && p.route.split("/").length <= 4);
@@ -67,8 +77,13 @@ export function render({
   const sidebar =
     group("Get started", guides.slice(0, 1), "book") +
     group(
+      "2FA tools",
+      guides.filter((p) => p.tool),
+      "lock"
+    ) +
+    group(
       "Guides",
-      guides.slice(1).filter((p) => !p.comparison),
+      guides.slice(1).filter((p) => !p.comparison && !p.tool),
       "list"
     ) +
     group(
@@ -83,6 +98,20 @@ export function render({
   const title = esc(page.title + " | otp-io");
   const canonical = origin + page.path;
   const desc = esc(page.desc);
+  const application = page.tool
+    ? JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        name: page.title,
+        description: page.desc,
+        url: canonical,
+        inLanguage: lang,
+        applicationCategory: "UtilitiesApplication",
+        operatingSystem: "Any",
+        browserRequirements: "JavaScript, Web Crypto API",
+        isAccessibleForFree: true
+      }).replaceAll("<", "\\u003c")
+    : "";
   const meta = page.mdPath
     ? `<link rel="canonical" href="${canonical}">
 <link rel="alternate" type="text/markdown" href="${origin}${page.mdPath}">
@@ -104,15 +133,19 @@ ${alternates(page.route)
 <script>${themeScript}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${title}</title><meta name="description" content="${desc}">${meta}
+${application ? `<script type="application/ld+json">${application}</script>` : ""}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/style.css"><script src="/client.js" defer></script>
+<link rel="stylesheet" href="/style.css">
+${page.tool ? `<link rel="stylesheet" href="/tools.css"><script type="module" src="/${page.tool}.js"></script>` : ""}
+<script src="/client.js" defer></script>
 </head><body data-prefix="${prefix}" data-messages="${esc(JSON.stringify(feedback))}">
 <a class="skip" href="#main">${label("Skip to content")}</a>
 <header><div class="bar">
 <a class="brand" href="${prefix}/"><img alt="" src="/favicon.svg" width="34" height="34">otp-io</a>
 <a class="version" href="${repo}/releases/tag/v${version}">v${version}</a>
-<a class="top" href="${prefix}/" ${page.guide ? 'aria-current="true"' : ""}>${label("Guides")}</a>
+<a class="top" href="${prefix}/" ${page.guide && !page.tool ? 'aria-current="true"' : ""}>${label("Guides")}</a>
+<a class="top" href="${guides.find((p) => p.tool).path}" ${page.tool ? 'aria-current="true"' : ""}>${label("2FA tools")}</a>
 <a class="top" href="${prefix}/api/" ${page.route.startsWith("/api/") ? 'aria-current="true"' : ""}>API</a>
 <div class="spacer"></div>
 <button id="search" aria-label="${label("Search documentation")}" hidden>${icon("search")}<span>${label("Search docs")}</span><kbd>/</kbd></button>
@@ -128,7 +161,7 @@ ${alternates(page.route)
 <div class="layout">
 <nav class="side" aria-label="${label("Documentation")}">${sidebar}</nav>
 <main id="main">
-<div class="eyebrow">${label(page.guide ? (index === 0 ? "Get started" : page.comparison ? "Compare & migrate" : "Guides") : "Documentation")}<span>/</span>${esc(page.label ?? "404")}</div>
+<div class="eyebrow">${label(page.guide ? (index === 0 ? "Get started" : page.tool ? "2FA tools" : page.comparison ? "Compare & migrate" : "Guides") : "Documentation")}<span>/</span>${esc(page.label ?? "404")}</div>
 <article${page.comparison ? ' class="comparison"' : ""}>${content}</article>
 ${page.mdPath ? `<div class="tools"><a href="${page.mdPath}">${icon("file")} ${label("View Markdown")}</a><a href="${prefix}/llms.txt">llms.txt</a></div>` : ""}
 ${page.guide ? `<nav class="pager" aria-label="${label("Adjacent pages")}">${prev ? `<a href="${prev.path}">${dir === "rtl" ? "→" : "←"} ${esc(prev.label)}</a>` : ""}<a href="${next.path}">${esc(next.label)} ${dir === "rtl" ? "←" : "→"}</a></nav>` : ""}

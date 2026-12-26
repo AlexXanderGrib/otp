@@ -35,6 +35,14 @@ const guides = {
     "Quick start",
     "TOTP and HOTP in TypeScript for Node.js and browsers"
   ],
+  "2fa-generator": [
+    "2FA codes",
+    "2FA Code Generator – Live TOTP Authenticator Online"
+  ],
+  "otpauth-qr-code": [
+    "2FA QR codes",
+    "2FA QR Code Generator – Create otpauth:// Links for TOTP & HOTP"
+  ],
   totp: ["TOTP", "Generate and verify TOTP codes in TypeScript"],
   hotp: ["HOTP", "Generate and verify HOTP codes in TypeScript"],
   "google-authenticator": [
@@ -67,8 +75,12 @@ const esc = md.utils.escapeHtml;
 for (const file of sources) {
   const guide =
     file.startsWith("guides/") && guides[posix.basename(file, ".md")];
+  const tool = {
+    "guides/2fa-generator.md": "codes",
+    "guides/otpauth-qr-code.md": "qr"
+  }[file];
   const route =
-    "/" +
+    (tool ? "/tools/" : "/") +
     file
       .replace(/^guides\//, "")
       .replace(/(README|index)\.md$/, "")
@@ -85,7 +97,7 @@ for (const file of sources) {
   const headings = [...source.matchAll(/^#{1,6} (.+)$/gm)].map((m) =>
     m[1].replace(/~~/g, "")
   );
-  templates.set(file, { route, source, headings, guide });
+  templates.set(file, { route, source, headings, guide, tool });
 }
 
 function localize(locale, t) {
@@ -121,6 +133,7 @@ function localize(locale, t) {
     pages.set(file, {
       path,
       route,
+      tool: template.tool,
       headings,
       mdPath,
       title,
@@ -146,6 +159,7 @@ md.renderer.rules.fence = (tokens, i, options, env) => {
   const { content, info } = tokens[i];
   const code = content.trimEnd();
   const ts = info === "ts" || info === "js";
+  const shell = info === "sh";
   const example = env.page.route === "/" && ts;
   const name = example
     ? code.includes("new TOTP")
@@ -157,8 +171,8 @@ md.renderer.rules.fence = (tokens, i, options, env) => {
   const highlighted = ts
     ? hljs.highlight(code, { language: "ts" }).value
     : esc(code);
-  return `<div class="block ${ts ? "ts" : "shell"}"${example ? ' data-demo="' + name + '"' : ""}>
-  ${ts && !example ? `<div class="caption">${name}</div>` : ""}
+  return `<div class="block ${shell ? "shell" : "ts"}"${example ? ' data-demo="' + name + '"' : ""}>
+  ${!shell && !example ? `<div class="caption">${ts ? name : "otpauth://"}</div>` : ""}
   <button hidden type="button" class="copy" aria-label="${esc(env.t("Copy code"))}">${icon("copy")}<span role="status"></span></button>
   <pre tabindex="0"><code>${highlighted}</code></pre>${example ? `<div class="result"><span>${name} ${esc(env.t("Result"))}</span><output>${name === "TOTP" ? "94287082" : "755224"} true</output><button type="button" hidden class="run">${icon("run")} ${esc(env.t("Run"))}</button></div>` : ""}</div>`;
 };
@@ -257,7 +271,7 @@ for (const locale of locales) {
   write(
     prefix + "/llms.txt",
     intro +
-      `\n## ${t("Guides")}\n\n${links(list.filter((p) => p.guide))}\n\n## API\n\n${links(list.filter((p) => !p.guide))}\n\n## ${t("Language")}\n\n${languageLinks}\n\n## ${t("Optional")}\n\n- [${t("Complete documentation")}](${origin}${prefix}/llms-full.txt)\n- [${t("Source")}](https://github.com/AlexXanderGrib/otp)\n`
+      `\n## ${t("2FA tools")}\n\n${links(list.filter((p) => p.tool))}\n\n## ${t("Guides")}\n\n${links(list.filter((p) => p.guide && !p.tool))}\n\n## API\n\n${links(list.filter((p) => !p.guide))}\n\n## ${t("Language")}\n\n${languageLinks}\n\n## ${t("Optional")}\n\n- [${t("Complete documentation")}](${origin}${prefix}/llms-full.txt)\n- [${t("Source")}](https://github.com/AlexXanderGrib/otp)\n`
   );
   write(
     prefix + "/llms-full.txt",
@@ -302,7 +316,13 @@ write(
   "/robots.txt",
   `User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n`
 );
-for (const file of ["style.css", "client.js", "favicon.svg", "social.png"])
+for (const file of [
+  "style.css",
+  "tools.css",
+  "client.js",
+  "favicon.svg",
+  "social.png"
+])
   copyFileSync("site/" + file, output + "/" + file);
 const hash = createHash("sha256").update(themeScript).digest("base64");
 write(
@@ -315,12 +335,28 @@ copyFileSync(
   output + "/inter.woff2"
 );
 copyFileSync(font + "LICENSE", output + "/inter-license.txt");
+copyFileSync(
+  "node_modules/@vkontakte/vk-qr/LICENSE",
+  output + "/vk-qr-license.txt"
+);
 await build({
   configFile: false,
   build: {
     outDir: output,
     emptyOutDir: false,
-    lib: { entry: "site/demo.js", formats: ["es"], fileName: () => "demo.js" }
+    lib: {
+      entry: { demo: "site/demo.js", codes: "site/codes.js", qr: "site/qr.js" },
+      formats: ["es"],
+      fileName: (_, name) => name + ".js"
+    },
+    rolldownOptions: {
+      output: {
+        banner: (chunk) =>
+          chunk.name === "qr"
+            ? "/*! @vkontakte/vk-qr · Copyright (c) 2019-present, VK LLC. MIT license /vk-qr-license.txt */"
+            : ""
+      }
+    }
   }
 });
 console.log(`Built ${urls.length} pages for ${origin}`);

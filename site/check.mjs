@@ -51,7 +51,29 @@ for (const { prefix } of locales) {
   for (const [, path] of search)
     assert(path.startsWith(prefix + "/") && assets.has(path), path);
   assert.equal(search.length * locales.length, sitemap.size);
+  for (const [slug, entry, field] of [
+    ["2fa-generator", "codes", "keys"],
+    ["otpauth-qr-code", "qr", "secret"]
+  ]) {
+    const path = prefix + "/tools/" + slug + "/";
+    const html = assets.get(path);
+    assert(html?.includes(`type="module" src="/${entry}.js"`), path);
+    const article = html.match(/<article[\s\S]*?<\/article>/)[0];
+    assert(article.includes("<noscript>") && !article.includes("<form"), path);
+    const app = JSON.parse(
+      html.match(/<script type="application\/ld\+json">(.+?)<\/script>/)[1]
+    );
+    assert.equal(app.url, origin + path);
+    assert.equal(app.inLanguage, html.match(/<html lang="([^"]+)"/)[1]);
+    assert.match(html, new RegExp(`id="${field}"[^>]+autocomplete="off"`));
+    assert(
+      search.some(([, url]) => url === path),
+      path
+    );
+  }
 }
+assert(assets.get("/qr.js").includes("/vk-qr-license.txt"));
+assert(assets.has("/vk-qr-license.txt"));
 
 for (const [path, content] of assets) {
   if (!path.endsWith("/") && path !== "/404.html") continue;
@@ -114,7 +136,15 @@ for (const [path, content] of assets) {
 }
 assert.equal(titles.size - 1, map.match(/<loc>/g).length);
 console.log(titles.size - 1, "pages and 404 checked");
-for (const file of ["/", "/style.css", "/client.js", "/demo.js"])
+for (const file of [
+  "/",
+  "/style.css",
+  "/client.js",
+  "/demo.js",
+  "/tools.css",
+  "/codes.js",
+  "/qr.js"
+])
   console.log(file, gzipSync(assets.get(file)).length, "bytes gzip");
 
 // Compile every independent snippet with the package's own exports, then
