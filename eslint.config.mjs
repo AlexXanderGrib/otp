@@ -5,6 +5,21 @@ import tseslint from "typescript-eslint";
 export default defineConfig(
   js.configs.recommended,
   {
+    files: ["site/client.js"],
+    languageOptions: {
+      globals: {
+        document: "readonly",
+        window: "readonly",
+        matchMedia: "readonly",
+        localStorage: "readonly",
+        navigator: "readonly",
+        setTimeout: "readonly",
+        fetch: "readonly"
+      }
+    },
+    rules: { "no-empty": ["error", { allowEmptyCatch: true }] }
+  },
+  {
     files: ["src/**/*.ts"],
     extends: [tseslint.configs.recommended]
   },

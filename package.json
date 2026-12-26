@@ -1,7 +1,7 @@
 {
   "name": "otp-io",
   "version": "1.3.0",
-  "description": "🕖 Typed library to work 2fa via Google Authenticator/Time-based TOTP/Hmac-based HOTP",
+  "description": "Zero-dependency TypeScript library for TOTP and HOTP in Node.js and browsers. Generate and verify codes, parse and build otpauth:// URIs for Google Authenticator.",
   "scripts": {
     "test": "vitest run",
     "test:package": "node scripts/test-package.mjs",
@@ -11,8 +11,10 @@
     "check:docs": "typedoc --treatWarningsAsErrors --out node_modules/.cache/otp-io-docs && git diff --no-index -- docs/api node_modules/.cache/otp-io-docs",
     "build": "npm run build:dist && npm run build:docs",
     "prepack": "npm run build:dist",
-    "lint": "eslint src scripts *.mjs && prettier --check src scripts *.mjs",
-    "prettify": "prettier --write src scripts *.mjs"
+    "lint": "eslint src scripts *.mjs site/*.mjs site/*.js && prettier --check src scripts *.mjs site/*.mjs site/*.js site/*.css",
+    "prettify": "prettier --write src scripts *.mjs site/*.mjs site/*.js site/*.css",
+    "build:site": "npm run build:dist && node site/build.mjs",
+    "check:site": "npm run build:site && node site/check.mjs"
   },
   "main": "./index.js",
   "module": "./index.mjs",
@@ -61,20 +63,26 @@
     "url": "git+https://github.com/AlexXanderGrib/otp.git"
   },
   "keywords": [
-    "2fa",
-    "otp",
+    "totp",
     "hotp",
-    "topt",
+    "otp",
+    "typescript",
     "google authenticator",
+    "google-authenticator",
+    "otpauth",
+    "2fa",
+    "mfa",
     "authenticator",
     "one time password",
     "one-time-password",
     "authentication",
     "2 factor",
     "node",
+    "nodejs",
     "browser",
-    "frontend",
-    "backend"
+    "webcrypto",
+    "rfc4226",
+    "rfc6238"
   ],
   "files": [
     "dist/",
@@ -110,12 +118,15 @@
   "bugs": {
     "url": "https://github.com/AlexXanderGrib/otp/issues"
   },
-  "homepage": "https://github.com/AlexXanderGrib/otp#readme",
+  "homepage": "https://otp.xxhax.com/",
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@fontsource-variable/inter": "^6.0.0",
     "@types/node": "^22.20.8",
     "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^10.17.0",
+    "highlight.js": "^11.13.0",
+    "markdown-it": "^14.3.3",
     "prettier": "^3.10.2",
     "typedoc": "^0.28.20",
     "typedoc-plugin-markdown": "^4.14.1",

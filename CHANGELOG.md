@@ -1,6 +1,10 @@
 # Changelog
 
-## 1.3.0 (unreleased)
+## Unreleased
+
+- Added [guides and a searchable API reference](https://otp.xxhax.com/). Corrected the TOTP keyword and refreshed package metadata.
+
+## 1.3.0 (2026-12-13)
 
 ### Upgrading from 1.2.7
 

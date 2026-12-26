@@ -32,11 +32,13 @@ jobs:
       - run: npm run lint
       - run: npm test -- --coverage
       - run: npm run check:docs
+      - run: npm run check:site
 
       - name: Test the npm tarball
         run: |
           mkdir -p "$RUNNER_TEMP/otp-package"
           npm pack --pack-destination "$RUNNER_TEMP/otp-package"
+          if tar -tzf "$RUNNER_TEMP"/otp-package/*.tgz | grep -E "^package/(site/|docs/guides/|context7\.json|wrangler\.)"; then exit 1; fi
           npm run test:package -- "$RUNNER_TEMP"/otp-package/*.tgz
 
       - name: Upload coverage to Codecov
