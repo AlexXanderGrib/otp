@@ -40,15 +40,6 @@ export type TOTPOptions = {
    * @default "sha1"
    */
   algorithm?: HmacAlgorithm;
-
-  /**
-   * Repeats a short secret to the HMAC output length before generating codes.
-   * @default false
-   * @deprecated For new enrollments, use a properly sized random key from
-   * `generateKey(randomBytes, HmacKeyLength[algorithm])`. Keep this option
-   * enabled for existing enrollments that rely on key repetition.
-   */
-  pad?: boolean;
 };
 
 /** Returns the TOTP defaults with an empty placeholder secret. */
@@ -59,7 +50,6 @@ export function getDefaultTOTPOptions(): Required<TOTPOptions> {
     now: new Date(),
     secret: new SecretKey(new Uint8Array()),
     stepSeconds: 30,
-    window: 0,
-    pad: false
+    window: 0
   };
 }

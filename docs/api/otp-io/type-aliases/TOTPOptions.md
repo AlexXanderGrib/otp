@@ -7,7 +7,6 @@ type TOTPOptions = {
   algorithm?: HmacAlgorithm;
   digits?: number;
   now?: Date;
-  pad?: boolean;
   secret: SecretKey;
   stepSeconds?: number;
   window?: number;
@@ -63,28 +62,6 @@ Current date at or after the Unix epoch.
 ```ts
 Date();
 ```
-
----
-
-### ~~pad?~~
-
-```ts
-pad?: boolean;
-```
-
-Repeats a short secret to the HMAC output length before generating codes.
-
-#### Default
-
-```ts
-false;
-```
-
-#### Deprecated
-
-For new enrollments, use a properly sized random key from
-`generateKey(randomBytes, HmacKeyLength[algorithm])`. Keep this option
-enabled for existing enrollments that rely on key repetition.
 
 ---
 

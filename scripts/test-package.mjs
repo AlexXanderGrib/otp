@@ -12,6 +12,7 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { runInNewContext } from "node:vm";
 import { gzipSync } from "node:zlib";
 import { build } from "vite";
 
@@ -60,6 +61,23 @@ async function check() {
   if (!(await token.checkCode("94287082", { now: new Date(60000) }))) {
     throw new Error("Expected the previous code within the configured window");
   }
+  const match: otp.VerificationResult | null = await new otp.HOTP({
+    secret, counter: 0, window: 1
+  }).verify("287082");
+  if (match?.delta !== 1 || match.counter !== 1) {
+    throw new Error("HOTP resynchronization failed");
+  }
+  const clock = new TOTP(options);
+  if (clock.counter() !== 1 || clock.remaining() !== 1 || clock.progress() !== 29 / 30) {
+    throw new Error("Incorrect TOTP clock");
+  }
+  if (await totp(options) !== "94287082" || await otp.hotp({ secret, counter: 0 }) !== "755224") {
+    throw new Error("Default OTP adapter failed");
+  }
+  if (otp.migratePaddedKey(secret, HmacAlgorithm.SHA256).bytes.length !== 32 ||
+      otp.generateKey().bytes.length !== 20 || otp.generateKey(32).bytes.length !== 32) {
+    throw new Error("Unexpected migrated or generated key length");
+  }
   const adapters: Hmac[] = [nodeHmac, webHmac];
 
   for (const adapter of adapters) {
@@ -96,8 +114,16 @@ async function checkBundleSize() {
     }
   });
   const { code, moduleIds } = bundle.output[0];
-  assert.ok(moduleIds.some((id) => id.endsWith("/dist/crypto-web.js")));
   assert.ok(!moduleIds.some((id) => id.endsWith("/dist/crypto-node.js")));
+  // A bundler may inline the adapter's re-export. Exercise it without Node globals.
+  const browser = runInNewContext(`${code}\notp`, {
+    crypto: globalThis.crypto
+  });
+  const secret = browser.importKey("GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ");
+  const options = { secret, now: new Date(59000), digits: 8 };
+  assert.equal(await browser.totp(options), "94287082");
+  assert.equal(await browser.totp(browser.hmac, options), "94287082");
+  assert.equal(browser.generateKey(browser.randomBytes).bytes.length, 20);
   const size = gzipSync(code).length;
   console.log(`Browser bundle: ${size} bytes gzipped`);
   if (size > 2048) {

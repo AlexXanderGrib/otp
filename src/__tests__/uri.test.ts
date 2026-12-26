@@ -4,6 +4,7 @@ import {
   HmacAlgorithm,
   HOTP,
   importKey,
+  migratePaddedKey,
   parseKeyUri,
   SecretKey,
   TOTP,
@@ -151,11 +152,15 @@ describe("URI generator", () => {
   });
 
   test.each(Object.values(HmacAlgorithm))(
-    "provisions the same effective key used with pad for %s",
+    "provisions the migrated key for %s",
     async (algorithm) => {
       const secret = importKey("JBSWY3DPEHPK3PXP");
       const now = new Date(59_000);
-      const instance = new TOTP(hmac, { secret, algorithm, now, pad: true });
+      const instance = new TOTP(hmac, {
+        secret: migratePaddedKey(secret, algorithm),
+        algorithm,
+        now
+      });
       const url = new URL(instance.getUri("user", "A+B * Co"));
       expect(url.search).toContain("issuer=A%2BB%20%2A%20Co");
       const enrolled = importKey(url.searchParams.get("secret")!);
@@ -167,7 +172,11 @@ describe("URI generator", () => {
 
   test("preserves long secrets and keeps the selected method's parameters", () => {
     const secret = importKey("HXDMVJECJJWSRB3HWIZR4IFUGFTMXBOZ");
-    const options = { secret, stepSeconds: 60, pad: true, counter: 4 };
+    const options = {
+      secret: migratePaddedKey(secret),
+      stepSeconds: 60,
+      counter: 4
+    };
     const url = new URL(new TOTP(hmac, options).getUri("account", ""));
     expect(url.searchParams.get("secret")).toBe(
       "HXDMVJECJJWSRB3HWIZR4IFUGFTMXBOZ"
@@ -186,7 +195,7 @@ describe("URI generator", () => {
   ])("rejects invalid options %j in codes and URIs", async (overrides) => {
     const options = { secret: importKey("JBSWY3DPEHPK3PXP"), ...overrides };
     const hotp = new HOTP(hmac, { ...options, counter: 0 });
-    const totp = new TOTP(hmac, { ...options, pad: true });
+    const totp = new TOTP(hmac, options);
     for (const instance of [hotp, totp]) {
       expect(() => instance.getUri("account", "")).toThrow(RangeError);
       await expect(instance.generateCode()).rejects.toThrow(RangeError);

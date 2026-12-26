@@ -14,6 +14,13 @@ export type HOTPOptions = {
   counter: number;
 
   /**
+   * Number of additional counters to check ahead, an integer from 0 to 10.
+   * Verification never changes the stored counter.
+   * @default 0
+   */
+  window?: number;
+
+  /**
    * Number of digits, an integer from 1 to 10.
    * @default 6
    */
@@ -32,6 +39,7 @@ export function getDefaultHOTPOptions(): Required<HOTPOptions> {
     algorithm: HmacAlgorithm.SHA1,
     digits: 6,
     counter: 0,
+    window: 0,
     secret: new SecretKey(new Uint8Array())
   };
 }

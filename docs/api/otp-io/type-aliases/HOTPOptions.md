@@ -8,6 +8,7 @@ type HOTPOptions = {
   counter: number;
   digits?: number;
   secret: SecretKey;
+  window?: number;
 };
 ```
 
@@ -64,3 +65,20 @@ secret: SecretKey;
 ```
 
 Secret key
+
+---
+
+### window?
+
+```ts
+window?: number;
+```
+
+Number of additional counters to check ahead, an integer from 0 to 10.
+Verification never changes the stored counter.
+
+#### Default
+
+```ts
+0;
+```

@@ -1,5 +1,11 @@
 import { describe, expect, test, vi } from "vitest";
-import { HmacAlgorithm, SecretKey, TOTP, totp } from "../index.js";
+import {
+  HmacAlgorithm,
+  migratePaddedKey,
+  SecretKey,
+  TOTP,
+  totp
+} from "../index.js";
 import { hmac as nodeHmac } from "../crypto-node.js";
 import { hmac as webHmac } from "../crypto-web.js";
 import { Buffer } from "node:buffer";
@@ -156,14 +162,13 @@ describe("TOTP options", () => {
     }
   );
 
-  test("supports the opt-in repeated-key padding", async () => {
+  test("preserves codes from a migrated v1 padded key", async () => {
     await expect(
       totp(nodeHmac, {
-        secret,
+        secret: migratePaddedKey(secret, HmacAlgorithm.SHA256),
         algorithm: HmacAlgorithm.SHA256,
         digits: 8,
-        now: new Date(59_000),
-        pad: true
+        now: new Date(59_000)
       })
     ).resolves.toBe("46119246");
   });

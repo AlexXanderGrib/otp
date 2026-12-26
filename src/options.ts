@@ -1,6 +1,5 @@
 import { type HmacAlgorithm, HmacKeyLength } from "./crypto/hmac.js";
 import { getDefaultHOTPOptions, type HOTPOptions } from "./hotp.options.js";
-import { SecretKey } from "./key.js";
 import { getDefaultTOTPOptions, type TOTPOptions } from "./totp.options.js";
 
 export function isHmacAlgorithm(value: string): value is HmacAlgorithm {
@@ -50,15 +49,10 @@ export function resolveTOTPOptions(
     throw new RangeError("stepSeconds must be a positive safe integer");
   }
 
-  const bytes = merged.secret.bytes;
-  const keyLength = HmacKeyLength[merged.algorithm];
-  if (merged.pad && bytes.length < keyLength) {
-    const padded = new Uint8Array(keyLength);
-    for (let index = 0; index < keyLength; index++) {
-      padded[index] = bytes[index % bytes.length];
-    }
-    merged.secret = new SecretKey(padded);
+  if ("pad" in merged && merged.pad) {
+    throw new RangeError(
+      "pad was removed. Convert the secret with migratePaddedKey first."
+    );
   }
-
   return merged;
 }

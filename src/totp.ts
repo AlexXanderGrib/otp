@@ -1,3 +1,4 @@
+import { withHmac } from "./crypto/adapter.js";
 import type { Hmac } from "./crypto/hmac.js";
 import { generateCode } from "./hotp.js";
 import type { HOTPOptions } from "./hotp.options.js";
@@ -11,7 +12,13 @@ import type { TOTPOptions } from "./totp.options.js";
  * stepSeconds is not a positive safe integer, the secret is empty, the
  * algorithm is unsupported, or digits is outside the integers 1–10.
  */
-export async function totp(hmac: Hmac, options: TOTPOptions): Promise<string> {
+export function totp(options: TOTPOptions): Promise<string>;
+/** Generates a code using a custom HMAC adapter. */
+export function totp(hmac: Hmac, options: TOTPOptions): Promise<string>;
+export async function totp(
+  ...args: [TOTPOptions] | [Hmac, TOTPOptions]
+): Promise<string> {
+  const [hmac, options] = withHmac(args);
   return generateCode(hmac, getTimeStepOptions(options));
 }
 
@@ -19,17 +26,28 @@ export async function totp(hmac: Hmac, options: TOTPOptions): Promise<string> {
 export function getTimeStepOptions(
   options: TOTPOptions
 ): Required<HOTPOptions> {
-  const { secret, algorithm, digits, now, stepSeconds } =
-    resolveTOTPOptions(options);
-  const time = now?.getTime?.();
-  if (!Number.isFinite(time) || time < 0) {
-    throw new RangeError("now must be a valid date at or after the Unix epoch");
-  }
-
+  const merged = resolveTOTPOptions(options);
+  const { algorithm, digits, window, secret } = merged;
   return {
     secret: new SecretKey(new Uint8Array(secret.bytes)),
     algorithm,
     digits,
-    counter: Math.floor(time / 1000 / stepSeconds)
+    window,
+    counter: clock(merged).counter
+  };
+}
+
+/** @internal */
+export function clock({ now, stepSeconds }: Required<TOTPOptions>) {
+  const time = now?.getTime?.();
+  if (!Number.isFinite(time) || time < 0) {
+    throw new RangeError("now must be a valid date at or after the Unix epoch");
+  }
+  const period = stepSeconds * 1000;
+  const elapsed = time % period;
+  return {
+    counter: Math.floor(time / period),
+    remaining: (period - elapsed) / 1000,
+    progress: elapsed / period
   };
 }

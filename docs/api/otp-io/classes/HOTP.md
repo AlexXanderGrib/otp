@@ -9,16 +9,34 @@ Generates and checks HOTP codes using a shared set of options.
 ### Constructor
 
 ```ts
-new HOTP(_hmac, options): HOTP;
+new HOTP(options): HOTP;
 ```
 
-Stores the crypto adapter and options for subsequent calls.
+Uses the built-in Web Crypto adapter.
 
 #### Parameters
 
 | Parameter | Type                                            |
 | --------- | ----------------------------------------------- |
-| `_hmac`   | [`Hmac`](../type-aliases/Hmac.md)               |
+| `options` | [`HOTPOptions`](../type-aliases/HOTPOptions.md) |
+
+#### Returns
+
+`HOTP`
+
+### Constructor
+
+```ts
+new HOTP(hmac, options): HOTP;
+```
+
+Uses a custom HMAC adapter.
+
+#### Parameters
+
+| Parameter | Type                                            |
+| --------- | ----------------------------------------------- |
+| `hmac`    | [`Hmac`](../type-aliases/Hmac.md)               |
 | `options` | [`HOTPOptions`](../type-aliases/HOTPOptions.md) |
 
 #### Returns
@@ -41,7 +59,7 @@ options: HOTPOptions;
 checkCode(code, overrides?): Promise<boolean>;
 ```
 
-Checks a code using the configured options and any per-call overrides.
+Returns whether the code matches within the same window as [HOTP.verify](#verify).
 
 #### Parameters
 
@@ -53,10 +71,6 @@ Checks a code using the configured options and any per-call overrides.
 #### Returns
 
 `Promise`\<`boolean`\>
-
-#### Throws
-
-`RangeError` if the counter, secret, algorithm or digit count is invalid.
 
 ---
 
@@ -129,3 +143,30 @@ Advances the counter and returns its new value.
 #### Throws
 
 `RangeError` if the current or next counter is outside the non-negative safe integers.
+
+---
+
+### verify()
+
+```ts
+verify(code, overrides?): Promise<VerificationResult | null>;
+```
+
+Checks the requested counter and up to 10 subsequent counters.
+The stored counter never advances automatically.
+Returns the matched counter and offset, or null on a mismatch.
+
+#### Parameters
+
+| Parameter    | Type                                                         |
+| ------------ | ------------------------------------------------------------ |
+| `code`       | `string`                                                     |
+| `overrides?` | `Partial`\<[`HOTPOptions`](../type-aliases/HOTPOptions.md)\> |
+
+#### Returns
+
+`Promise`\<[`VerificationResult`](../type-aliases/VerificationResult.md) \| `null`\>
+
+#### Throws
+
+`RangeError` for invalid options or a window outside the integers 0–10.

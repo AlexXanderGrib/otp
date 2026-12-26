@@ -4,7 +4,13 @@
  */
 
 export { SecretKey } from "./key.js";
-export { exportKey, generateKey, importKey } from "./key.actions.js";
+export {
+  exportKey,
+  generateKey,
+  importKey,
+  migratePaddedKey
+} from "./key.actions.js";
+export type { VerificationResult } from "./verify.js";
 export type { Hmac } from "./crypto/hmac.js";
 export { HmacAlgorithm, HmacKeyLength } from "./crypto/hmac.js";
 export type { RandomBytes } from "./crypto/random.js";

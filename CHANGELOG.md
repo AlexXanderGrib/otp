@@ -3,7 +3,11 @@
 ## 2.0.0 (2026-12-26)
 
 - **Breaking** — Requires Node.js `^20.19.0 || >=22.12.0` or an ES2022 browser with Web Crypto. The package now ships only ES modules. Both `import` and synchronous `require()` work on supported Node.js versions. See [Upgrading to v2](./README.md#upgrading-to-v2).
-- Kept the 1.3 API and all public crypto adapter paths. The Node.js and browser builds share the same OTP implementation.
+- **Breaking** — Removed the TOTP `pad` option. Convert existing `pad: true` secrets with [`migratePaddedKey`](./README.md#migrate-repeated-totp-keys) using the original algorithm.
+- Web Crypto is now the default for key generation and HOTP and TOTP operations. Explicit adapters and their import paths still work.
+- Added `verify()` to both classes. It returns the matched counter and signed offset or `null`. HOTP accepts a forward window of 0–10 counters without advancing state.
+- Added `TOTP.counter()`, `TOTP.remaining()` in seconds and `TOTP.progress()` as an elapsed fraction.
+- Verification compares all digits of each valid candidate and checks the entire configured window for well-formed codes.
 - Reduced the npm download by removing duplicate builds and entry point wrappers, minifying JavaScript and keeping source files and generated API pages in the repository.
 - Updated the [homepage](https://otp.xxhax.com/), examples, development tools and CI actions.
 

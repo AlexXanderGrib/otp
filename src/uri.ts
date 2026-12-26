@@ -166,7 +166,11 @@ export function parseKeyUri(uri: string | URL): UriOptions {
   if (type === "hotp") {
     if (params.has("period")) throw new TypeError("HOTP does not use a period");
     const counter = readInteger(params, "counter");
-    return { type, ...account, ...resolveHOTPOptions({ ...options, counter }) };
+    const { secret, algorithm, digits } = resolveHOTPOptions({
+      ...options,
+      counter
+    });
+    return { type, ...account, secret, algorithm, digits, counter };
   }
 
   if (params.has("counter")) throw new TypeError("TOTP does not use a counter");

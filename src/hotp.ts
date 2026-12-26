@@ -1,3 +1,4 @@
+import { withHmac } from "./crypto/adapter.js";
 import type { Hmac } from "./crypto/hmac.js";
 import type { HOTPOptions } from "./hotp.options.js";
 import { resolveHOTPOptions } from "./options.js";
@@ -7,7 +8,13 @@ import { resolveHOTPOptions } from "./options.js";
  * @throws `RangeError` if the counter is not a non-negative safe integer, the secret is
  * empty, the algorithm is unsupported, or digits is outside the integers 1–10.
  */
-export async function hotp(hmac: Hmac, options: HOTPOptions): Promise<string> {
+export function hotp(options: HOTPOptions): Promise<string>;
+/** Generates a code using a custom HMAC adapter. */
+export function hotp(hmac: Hmac, options: HOTPOptions): Promise<string>;
+export async function hotp(
+  ...args: [HOTPOptions] | [Hmac, HOTPOptions]
+): Promise<string> {
+  const [hmac, options] = withHmac(args);
   return generateCode(hmac, resolveHOTPOptions(options));
 }
 
