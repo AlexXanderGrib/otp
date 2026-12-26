@@ -10,11 +10,11 @@ export type VerificationResult = {
   delta: number;
 };
 
-// Web Crypto has no timingSafeEqual. Compare every digit without a prefix-dependent exit.
-function equalDigits(left: Uint8Array, right: Uint8Array): boolean {
+// Both codes have the same validated ASCII width. Always compare every digit.
+function equalDigits(left: string, right: string): boolean {
   let difference = 0;
   for (let i = 0; i < left.length; i++) {
-    difference |= left[i] ^ right[i];
+    difference |= left.charCodeAt(i) ^ right.charCodeAt(i);
   }
   return difference === 0;
 }
@@ -38,11 +38,6 @@ export async function verifyCode(
     return null;
   }
 
-  const compare =
-    globalThis.process?.getBuiltinModule?.("node:crypto")?.timingSafeEqual ??
-    equalDigits;
-  const encoder = new TextEncoder();
-  const input = encoder.encode(code);
   let match: VerificationResult | null = null;
   // Always check the full valid window. Prefer the current counter, then the
   // nearest match, checking the earlier step first for equidistant TOTP codes.
@@ -53,7 +48,7 @@ export async function verifyCode(
       const counter = options.counter + delta;
       if (counter < 0 || !Number.isSafeInteger(counter)) continue;
       const candidate = await generateCode(hmac, { ...options, counter });
-      if (compare(input, encoder.encode(candidate)) && match === null) {
+      if (equalDigits(code, candidate) && match === null) {
         match = { counter, delta };
       }
     }

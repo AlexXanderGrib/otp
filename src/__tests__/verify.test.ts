@@ -149,17 +149,13 @@ describe("verification", () => {
     await expect(token.verify(591651)).resolves.toBeNull();
   });
 
-  test("checks matches and mismatches without Node.js built-ins", async () => {
+  test("rejects a mismatch at every digit position", async () => {
     const token = new HOTP(hmac, { secret, counter: 0 });
-    const builtin = vi
-      .spyOn(process, "getBuiltinModule")
-      .mockReturnValue(undefined);
-    try {
-      await expect(token.checkCode("755224")).resolves.toBe(true);
-      await expect(token.checkCode("755225")).resolves.toBe(false);
-      await expect(token.checkCode("055224")).resolves.toBe(false);
-    } finally {
-      builtin.mockRestore();
+    const code = "755224";
+    await expect(token.checkCode(code)).resolves.toBe(true);
+    for (let i = 0; i < code.length; i++) {
+      const changed = code.slice(0, i) + "0" + code.slice(i + 1);
+      await expect(token.checkCode(changed)).resolves.toBe(false);
     }
   });
 });

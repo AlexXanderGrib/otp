@@ -123,7 +123,7 @@ await event.verify("969429"); // { counter: 3, delta: 2 }
 - **TOTP** checks the current step first, then the closest steps on either side, preferring the earlier step on ties. Atomically store the matched counter per credential only if it is newer than the last accepted counter. Grant access only if that update succeeds.
 - **HOTP** checks the starting counter and up to `window` subsequent counters (0–10, default 0). It never checks past counters. Atomically advance the stored counter from the original value to `match.counter + 1` before accepting the code. Re-enroll if the counter reaches the safe integer limit.
 
-Neither method changes instance or database state. Windows apply only to verification and are omitted from enrollment URIs. For correctly formatted input, verification checks the entire valid window. Node.js uses `timingSafeEqual`. The browser fallback compares every digit without an early exit, though JavaScript engines cannot guarantee constant execution time.
+Neither method changes instance or database state. Windows apply only to verification and are omitted from enrollment URIs. For correctly formatted input, verification checks every digit of every valid candidate in the window. All runtimes use the same JavaScript comparison without an early exit. JavaScript engines cannot guarantee constant execution time.
 
 ## Read the TOTP clock
 
