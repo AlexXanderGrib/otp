@@ -1,8 +1,10 @@
 # Changelog
 
-## 1.3.1 (2026-12-26)
+## 2.0.0 (2026-12-26)
 
-- Reduced the npm download by minifying JavaScript and keeping source files, generated API pages and contributor guides in the repository. Type declarations and all CommonJS and ESM entry points are included.
+- **Breaking** — Requires Node.js `^20.19.0 || >=22.12.0` or an ES2022 browser with Web Crypto. The package now ships only ES modules. Both `import` and synchronous `require()` work on supported Node.js versions. See [Upgrading to v2](./README.md#upgrading-to-v2).
+- Kept the 1.3 API and all public crypto adapter paths. The Node.js and browser builds share the same OTP implementation.
+- Reduced the npm download by removing duplicate builds and entry point wrappers, minifying JavaScript and keeping source files and generated API pages in the repository.
 - Updated the [homepage](https://otp.xxhax.com/), examples, development tools and CI actions.
 
 ## 1.3.0 (2026-12-13)

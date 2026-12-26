@@ -1,7 +1,7 @@
-import { type HmacAlgorithm, HmacKeyLength } from "./crypto/hmac";
-import { getDefaultHOTPOptions, type HOTPOptions } from "./hotp.options";
-import { SecretKey } from "./key";
-import { getDefaultTOTPOptions, type TOTPOptions } from "./totp.options";
+import { type HmacAlgorithm, HmacKeyLength } from "./crypto/hmac.js";
+import { getDefaultHOTPOptions, type HOTPOptions } from "./hotp.options.js";
+import { SecretKey } from "./key.js";
+import { getDefaultTOTPOptions, type TOTPOptions } from "./totp.options.js";
 
 export function isHmacAlgorithm(value: string): value is HmacAlgorithm {
   return Object.prototype.hasOwnProperty.call(HmacKeyLength, value);

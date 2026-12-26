@@ -1,7 +1,6 @@
-import { getBigIntBytes } from "./bytes";
-import type { Hmac } from "./crypto/hmac";
-import type { HOTPOptions } from "./hotp.options";
-import { resolveHOTPOptions } from "./options";
+import type { Hmac } from "./crypto/hmac.js";
+import type { HOTPOptions } from "./hotp.options.js";
+import { resolveHOTPOptions } from "./options.js";
 
 /**
  * Generates a fixed-width HOTP code for the supplied counter.
@@ -17,7 +16,10 @@ export async function generateCode(
   hmac: Hmac,
   { algorithm, secret, counter, digits }: Required<HOTPOptions>
 ): Promise<string> {
-  const digest = await hmac(algorithm, secret.bytes, getBigIntBytes(counter));
+  // RFC 4226 encodes the counter as eight bytes in big-endian order.
+  const message = new Uint8Array(8);
+  new DataView(message.buffer).setBigUint64(0, BigInt(counter));
+  const digest = await hmac(algorithm, secret.bytes, message);
 
   // RFC 4226 section 5.3, dynamic truncation within the returned byte view.
   const offset = digest[digest.length - 1] & 0xf;

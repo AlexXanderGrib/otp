@@ -6,10 +6,10 @@ import {
   generateKey,
   HmacAlgorithm,
   HmacKeyLength
-} from "..";
-import { randomBytes } from "../crypto-node";
-import { randomBytes as webRandomBytes } from "../crypto-web";
-import { decode, encode } from "../base32";
+} from "../index.js";
+import { randomBytes } from "../crypto-node.js";
+import { randomBytes as webRandomBytes } from "../crypto-web.js";
+import { decode, encode } from "../base32.js";
 
 describe(SecretKey.name, () => {
   test("exports immutable, algorithm-indexed key lengths in bytes", () => {

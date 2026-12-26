@@ -3,21 +3,21 @@
  * @module otp-io
  */
 
-export { SecretKey } from "./key";
-export { exportKey, generateKey, importKey } from "./key.actions";
-export type { Hmac } from "./crypto/hmac";
-export { HmacAlgorithm, HmacKeyLength } from "./crypto/hmac";
-export type { RandomBytes } from "./crypto/random";
+export { SecretKey } from "./key.js";
+export { exportKey, generateKey, importKey } from "./key.actions.js";
+export type { Hmac } from "./crypto/hmac.js";
+export { HmacAlgorithm, HmacKeyLength } from "./crypto/hmac.js";
+export type { RandomBytes } from "./crypto/random.js";
 
-export { hotp } from "./hotp";
-export { HOTP } from "./hotp.class";
-export type { HOTPOptions } from "./hotp.options";
-export { getDefaultHOTPOptions } from "./hotp.options";
+export { hotp } from "./hotp.js";
+export { HOTP } from "./hotp.class.js";
+export type { HOTPOptions } from "./hotp.options.js";
+export { getDefaultHOTPOptions } from "./hotp.options.js";
 
-export { totp } from "./totp";
-export { TOTP } from "./totp.class";
-export type { TOTPOptions } from "./totp.options";
-export { getDefaultTOTPOptions } from "./totp.options";
+export { totp } from "./totp.js";
+export { TOTP } from "./totp.class.js";
+export type { TOTPOptions } from "./totp.options.js";
+export { getDefaultTOTPOptions } from "./totp.options.js";
 
-export { getKeyUri, parseKeyUri } from "./uri";
-export type { UriOptions } from "./uri";
+export { getKeyUri, parseKeyUri } from "./uri.js";
+export type { UriOptions } from "./uri.js";

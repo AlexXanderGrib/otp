@@ -1,6 +1,6 @@
-import { createHmac, randomFillSync } from "crypto";
-import type { Hmac } from "./hmac";
-import type { RandomBytes } from "./random";
+import { createHmac, randomFillSync } from "node:crypto";
+import type { Hmac } from "./hmac.js";
+import type { RandomBytes } from "./random.js";
 
 /** Computes an HMAC using Node.js crypto. */
 export const hmac: Hmac = async function hmac(algorithm, key, message) {

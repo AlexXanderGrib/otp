@@ -1,8 +1,8 @@
-import type { Hmac } from "./crypto/hmac";
-import { generateCode } from "./hotp";
-import { getTimeStepOptions, totp } from "./totp";
-import type { TOTPOptions } from "./totp.options";
-import { getKeyUri } from "./uri";
+import type { Hmac } from "./crypto/hmac.js";
+import { generateCode } from "./hotp.js";
+import { getTimeStepOptions, totp } from "./totp.js";
+import type { TOTPOptions } from "./totp.options.js";
+import { getKeyUri } from "./uri.js";
 
 const maxWindow = 10;
 

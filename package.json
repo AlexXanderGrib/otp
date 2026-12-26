@@ -1,6 +1,6 @@
 {
   "name": "otp-io",
-  "version": "1.3.1",
+  "version": "2.0.0",
   "description": "Zero-dependency TypeScript library for TOTP and HOTP in Node.js and browsers. Generate and verify codes, parse and build otpauth:// URIs for Google Authenticator.",
   "scripts": {
     "test": "vitest run",
@@ -14,43 +14,35 @@
     "lint": "eslint src scripts *.mjs && prettier --check src scripts *.mjs",
     "prettify": "prettier --write src scripts *.mjs"
   },
-  "main": "./index.js",
-  "module": "./index.mjs",
-  "type": "commonjs",
-  "types": "./index.d.ts",
-  "typings": "./index.d.ts",
+  "main": "./dist/index.js",
+  "type": "module",
+  "types": "./dist/index.d.ts",
   "sideEffects": false,
   "exports": {
     "./package.json": "./package.json",
     ".": {
-      "require": "./index.js",
-      "import": "./index.mjs",
-      "types": "./index.d.ts"
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
     },
     "./crypto-node": {
-      "require": "./crypto-node.js",
-      "import": "./crypto-node.mjs",
-      "types": "./crypto-node.d.ts"
+      "types": "./dist/crypto-node.d.ts",
+      "default": "./dist/crypto-node.js"
     },
     "./crypto-web": {
-      "require": "./crypto-web.js",
-      "import": "./crypto-web.mjs",
-      "types": "./crypto-web.d.ts"
+      "types": "./dist/crypto-web.d.ts",
+      "default": "./dist/crypto-web.js"
     },
     "./crypto-browser": {
-      "require": "./crypto-web.js",
-      "import": "./crypto-web.mjs",
-      "types": "./crypto-web.d.ts"
+      "types": "./dist/crypto-web.d.ts",
+      "default": "./dist/crypto-web.js"
     },
     "./crypto": {
       "node": {
-        "require": "./crypto-node.js",
-        "import": "./crypto-node.mjs",
-        "types": "./crypto-node.d.ts"
+        "types": "./dist/crypto-node.d.ts",
+        "default": "./dist/crypto-node.js"
       },
-      "require": "./crypto-web.js",
-      "import": "./crypto-web.mjs",
-      "types": "./crypto-web.d.ts"
+      "types": "./dist/crypto-web.d.ts",
+      "default": "./dist/crypto-web.js"
     }
   },
   "publishConfig": {
@@ -84,18 +76,6 @@
   ],
   "files": [
     "dist/",
-    "index.js",
-    "index.mjs",
-    "index.d.mts",
-    "index.d.ts",
-    "crypto-web.js",
-    "crypto-web.mjs",
-    "crypto-web.d.ts",
-    "crypto-node.js",
-    "crypto-node.mjs",
-    "crypto-node.d.ts",
-    "crypto.js",
-    "crypto.d.ts",
     "favicon.svg",
     "CHANGELOG.md"
   ],
@@ -122,6 +102,6 @@
     "vitest": "^5.1.2"
   },
   "engines": {
-    "node": ">=14"
+    "node": "^20.19.0 || >=22.12.0"
   }
 }

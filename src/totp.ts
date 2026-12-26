@@ -1,9 +1,9 @@
-import type { Hmac } from "./crypto/hmac";
-import { generateCode } from "./hotp";
-import type { HOTPOptions } from "./hotp.options";
-import { SecretKey } from "./key";
-import { resolveTOTPOptions } from "./options";
-import type { TOTPOptions } from "./totp.options";
+import type { Hmac } from "./crypto/hmac.js";
+import { generateCode } from "./hotp.js";
+import type { HOTPOptions } from "./hotp.options.js";
+import { SecretKey } from "./key.js";
+import { resolveTOTPOptions } from "./options.js";
+import type { TOTPOptions } from "./totp.options.js";
 
 /**
  * Generates a TOTP code using elapsed time steps since the Unix epoch.

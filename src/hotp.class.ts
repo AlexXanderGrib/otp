@@ -1,8 +1,8 @@
-import type { Hmac } from "./crypto/hmac";
-import { hotp } from "./hotp";
-import type { HOTPOptions } from "./hotp.options";
-import { validateCounter } from "./options";
-import { getKeyUri } from "./uri";
+import type { Hmac } from "./crypto/hmac.js";
+import { hotp } from "./hotp.js";
+import type { HOTPOptions } from "./hotp.options.js";
+import { validateCounter } from "./options.js";
+import { getKeyUri } from "./uri.js";
 
 /** Generates and checks HOTP codes using a shared set of options. */
 export class HOTP {

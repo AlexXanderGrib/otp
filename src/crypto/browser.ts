@@ -1,5 +1,5 @@
-import { Hmac, HmacAlgorithm } from "./hmac";
-import type { RandomBytes } from "./random";
+import { type Hmac, HmacAlgorithm } from "./hmac.js";
+import type { RandomBytes } from "./random.js";
 
 const algorithmMap = new Map<HmacAlgorithm, string>([
   [HmacAlgorithm.SHA1, "SHA-1"],

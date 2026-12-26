@@ -1,8 +1,8 @@
 import { describe, expect, test, vi } from "vitest";
-import { HmacAlgorithm, SecretKey, TOTP, totp } from "../index";
-import { hmac as nodeHmac } from "../crypto-node";
-import { hmac as webHmac } from "../crypto-web";
-import { Buffer } from "buffer";
+import { HmacAlgorithm, SecretKey, TOTP, totp } from "../index.js";
+import { hmac as nodeHmac } from "../crypto-node.js";
+import { hmac as webHmac } from "../crypto-web.js";
+import { Buffer } from "node:buffer";
 
 // RFC 6238 Appendix B, with the key strings from verified erratum 2866.
 const keys = {

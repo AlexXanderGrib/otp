@@ -3,13 +3,14 @@ import { execFileSync } from "node:child_process";
 import {
   existsSync,
   mkdtempSync,
+  readdirSync,
   rmSync,
   statSync,
   writeFileSync
 } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 import { build } from "vite";
@@ -22,7 +23,7 @@ if (!tarball || extraArgs.length > 0) {
 
 const size = statSync(tarball).size;
 console.log(`npm tarball: ${size} bytes`);
-assert.ok(size <= 20 * 1024, "npm tarball exceeds 20 KiB");
+assert.ok(size <= 16 * 1024, "npm tarball exceeds 16 KiB");
 
 const consumer = `
 import * as otp from "otp-io";
@@ -33,6 +34,9 @@ import { hmac as webHmac } from "otp-io/crypto-web";
 import { hmac as browserHmac } from "otp-io/crypto-browser";
 
 async function check() {
+  if ((await import("otp-io")).TOTP !== otp.TOTP) {
+    throw new Error("import and require should share the same TOTP class");
+  }
   for (const [name, value] of Object.entries(otp)) {
     if (typeof value === "function" && value.name !== name) {
       throw new Error("Minification changed the name of " + name);
@@ -91,11 +95,13 @@ async function checkBundleSize() {
       lib: { entry, name: "otp", formats: ["iife"] }
     }
   });
-  const { code } = bundle.output[0];
+  const { code, moduleIds } = bundle.output[0];
+  assert.ok(moduleIds.some((id) => id.endsWith("/dist/crypto-web.js")));
+  assert.ok(!moduleIds.some((id) => id.endsWith("/dist/crypto-node.js")));
   const size = gzipSync(code).length;
   console.log(`Browser bundle: ${size} bytes gzipped`);
-  if (size > 4096) {
-    throw new Error(`Browser bundle exceeds 4 KiB compressed (${size} bytes)`);
+  if (size > 2048) {
+    throw new Error(`Browser bundle exceeds 2 KiB compressed (${size} bytes)`);
   }
 }
 
@@ -117,6 +123,15 @@ try {
   const require = createRequire(join(directory, "consumer.cjs"));
   const pkg = require("otp-io/package.json");
   assert.deepEqual(pkg.dependencies ?? {}, {});
+  assert.equal(pkg.type, "module");
+  assert.equal(pkg.main, "./dist/index.js");
+  assert.equal(pkg.types, "./dist/index.d.ts");
+  const root = join(directory, "node_modules/otp-io");
+  for (const path of readdirSync(root, { recursive: true })) {
+    if (/\.[cm]?js$/.test(path)) {
+      assert.ok(path.startsWith("dist" + sep) && path.endsWith(".js"), path);
+    }
+  }
   for (const path of [
     "src",
     "docs",
@@ -124,7 +139,7 @@ try {
     "examples",
     "dist/__tests__"
   ]) {
-    assert.ok(!existsSync(join(directory, "node_modules/otp-io", path)), path);
+    assert.ok(!existsSync(join(root, path)), path);
   }
 
   writeFileSync(join(directory, "consumer.cts"), consumer);
@@ -167,7 +182,6 @@ ${consumer}`
       "--ignoreDeprecations",
       "6.0",
       "--noEmit",
-      "node_modules/otp-io/index.d.ts",
       "consumer.mts"
     ],
     { cwd: directory, stdio: "inherit" }

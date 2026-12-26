@@ -1,7 +1,7 @@
-import { encode, decode } from "./base32";
-import { HmacKeyLength } from "./crypto/hmac";
-import type { RandomBytes } from "./crypto/random";
-import { SecretKey } from "./key";
+import { encode, decode } from "./base32.js";
+import { HmacKeyLength } from "./crypto/hmac.js";
+import type { RandomBytes } from "./crypto/random.js";
+import { SecretKey } from "./key.js";
 
 /**
  * Generates a secret using the supplied random byte generator.

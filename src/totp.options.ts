@@ -1,5 +1,5 @@
-import { HmacAlgorithm } from "./crypto/hmac";
-import { SecretKey } from "./key";
+import { HmacAlgorithm } from "./crypto/hmac.js";
+import { SecretKey } from "./key.js";
 
 /** Shared secret, time step, verification window and formatting options for TOTP. */
 export type TOTPOptions = {

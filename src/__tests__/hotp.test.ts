@@ -1,7 +1,12 @@
 import { describe, expect, test, vi } from "vitest";
-import { HmacAlgorithm, SecretKey, HOTP, hotp as generateHOTP } from "../index";
-import { hmac } from "../crypto-node";
-import { Buffer } from "buffer";
+import {
+  HmacAlgorithm,
+  SecretKey,
+  HOTP,
+  hotp as generateHOTP
+} from "../index.js";
+import { hmac } from "../crypto-node.js";
+import { Buffer } from "node:buffer";
 
 describe("HOTP/Reference", () => {
   // https://www.ietf.org/rfc/rfc4226.txt
@@ -45,15 +50,15 @@ describe("HOTP/Reference", () => {
   });
 
   test("the last safe counter works and cannot overflow", async () => {
-    const last = new HOTP(hmac, { secret, counter: Number.MAX_SAFE_INTEGER });
-    const expected = await last.generateCode();
-    expect(expected).toMatch(/^\d{6}$/);
-    try {
-      vi.stubGlobal("BigInt", undefined);
-      await expect(last.generateCode()).resolves.toBe(expected);
-    } finally {
-      vi.unstubAllGlobals();
-    }
+    const adapter = vi.fn(hmac);
+    const last = new HOTP(adapter, {
+      secret,
+      counter: Number.MAX_SAFE_INTEGER
+    });
+    await expect(last.generateCode()).resolves.toMatch(/^\d{6}$/);
+    expect(adapter.mock.calls[0][2]).toEqual(
+      Uint8Array.of(0, 0x1f, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff)
+    );
     expect(() => last.increment()).toThrow(RangeError);
     expect(last.options.counter).toBe(Number.MAX_SAFE_INTEGER);
   });

@@ -1,5 +1,5 @@
-import { HmacAlgorithm } from "./crypto/hmac";
-import { SecretKey } from "./key";
+import { HmacAlgorithm } from "./crypto/hmac.js";
+import { SecretKey } from "./key.js";
 
 /** Shared secret, event counter and formatting options for HOTP. */
 export type HOTPOptions = {

@@ -1,8 +1,8 @@
 {
   "compilerOptions": {
-    "target": "ES2017",
-    "module": "ESNext",
-    "moduleResolution": "bundler",
+    "target": "ES2022",
+    "module": "NodeNext",
+    "verbatimModuleSyntax": true,
     "lib": ["ESNext", "DOM"],
     "types": ["node"],
     "rootDir": "./src",

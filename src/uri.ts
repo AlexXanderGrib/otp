@@ -1,11 +1,11 @@
-import type { HOTPOptions } from "./hotp.options";
-import type { TOTPOptions } from "./totp.options";
-import { exportKey, importKey } from "./key.actions";
+import type { HOTPOptions } from "./hotp.options.js";
+import type { TOTPOptions } from "./totp.options.js";
+import { exportKey, importKey } from "./key.actions.js";
 import {
   isHmacAlgorithm,
   resolveHOTPOptions,
   resolveTOTPOptions
-} from "./options";
+} from "./options.js";
 
 /** @inline */
 type CommonOptions = {

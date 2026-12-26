@@ -8,8 +8,8 @@ import {
   SecretKey,
   TOTP,
   totp
-} from "..";
-import { hmac } from "../crypto-node";
+} from "../index.js";
+import { hmac } from "../crypto-node.js";
 
 describe("parseKeyUri", () => {
   const secret = importKey("JBSWY3DPEHPK3PXP");
