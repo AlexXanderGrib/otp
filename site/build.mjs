@@ -1,3 +1,4 @@
+import { translateMarkdown, locales, alternates } from "./i18n.mjs";
 import {
   readFileSync,
   writeFileSync,
@@ -20,8 +21,10 @@ if (!/^https?:$/.test(base.protocol) || base.href !== base.origin + "/")
   throw Error("Expected a site origin");
 const origin = base.origin;
 const output = "site/output";
-rmSync(output, { recursive: true, force: true });
+const extract = process.argv.includes("--messages");
+if (!extract) rmSync(output, { recursive: true, force: true });
 function write(path, data) {
+  if (extract) return;
   const file = join(output, path);
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, data);
@@ -58,60 +61,92 @@ const sources = [
     .sort()
     .map((p) => "api/" + p.split(sep).join("/"))
 ];
-const pages = new Map();
+const templates = new Map();
+const md = new MarkdownIt();
+const esc = md.utils.escapeHtml;
 for (const file of sources) {
   const guide =
     file.startsWith("guides/") && guides[posix.basename(file, ".md")];
-  const path =
+  const route =
     "/" +
     file
       .replace(/^guides\//, "")
       .replace(/(README|index)\.md$/, "")
       .replace(/\.md$/, "/")
       .toLowerCase();
-  const mdPath = path === "/" ? "/index.md" : path.slice(0, -1) + ".md";
+
   let source = readFileSync("docs/" + file, "utf8").trim();
-  if (path === "/api/")
+  if (route === "/api/")
     source = source.replace(
       "# OTP io",
       "# API reference\n\nExplore the otp-io classes, functions and types, or choose a crypto adapter for your runtime."
     );
-  const heading = source.match(/^# (.+)$/m)[1];
-  const title =
-    guide?.[1] ??
-    (path === "/api/"
-      ? heading
-      : heading + " · " + file.split("/")[1] + " API");
-  const description = source
-    .split(/^# .+$/m)[1]
-    .trim()
-    .split("\n\n")
-    .find((p) => !p.startsWith("```") && !p.startsWith("#"));
-  const plain = description
-    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
-    .replace(/[`*]/g, "")
-    .replace(/\s+/g, " ");
-  const desc = plain.length > 170 ? plain.split(/(?<=\.) /)[0] : plain;
-  pages.set(file, {
-    path,
-    mdPath,
-    title,
-    desc,
-    source,
-    label: guide?.[0] ?? heading,
-    comparison: file.startsWith("guides/from-"),
-    guide: !!guide
-  });
+  // All languages share the established English fragment IDs.
+  const headings = [...source.matchAll(/^#{1,6} (.+)$/gm)].map((m) =>
+    m[1].replace(/~~/g, "")
+  );
+  templates.set(file, { route, source, headings, guide });
+}
+
+function localize(locale, t) {
+  const pages = new Map();
+  for (const [file, template] of templates) {
+    const { route, headings, guide } = template;
+    const path = locale.prefix + route;
+    const mdPath =
+      locale.prefix +
+      (route === "/" ? "/index.md" : route.slice(0, -1) + ".md");
+    const source = translateMarkdown(template.source, t);
+    const heading = source.match(/^# (.+)$/m)[1];
+    const title = guide
+      ? t(guide[1])
+      : route === "/api/"
+        ? heading
+        : file.endsWith("README.md")
+          ? heading + " · " + t("API reference")
+          : heading + " · " + file.split("/")[1] + " API";
+    const description = source
+      .split(/^# .+$/m)[1]
+      .trim()
+      .split("\n\n")
+      .find((p) => !p.startsWith("```") && !p.startsWith("#"));
+    const plain = description
+      .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+      .replace(/[`*]/g, "")
+      .replace(/\s+/g, " ");
+    const desc =
+      plain.length > 170
+        ? plain.split(/(?<=\.)\s+|(?<=[。।！])\s*/u).filter(Boolean)[0]
+        : plain;
+    pages.set(file, {
+      path,
+      route,
+      headings,
+      mdPath,
+      title,
+      desc,
+      source,
+      label: guide
+        ? ["TOTP", "HOTP", "Google Authenticator", "otpauth:// URIs"].includes(
+            guide[0]
+          )
+          ? guide[0]
+          : t(guide[0])
+        : heading,
+      comparison: file.startsWith("guides/from-"),
+      guide: !!guide
+    });
+  }
+
+  return pages;
 }
 
 hljs.registerLanguage("ts", typescript);
-const md = new MarkdownIt();
-const esc = md.utils.escapeHtml;
 md.renderer.rules.fence = (tokens, i, options, env) => {
   const { content, info } = tokens[i];
   const code = content.trimEnd();
   const ts = info === "ts" || info === "js";
-  const example = env.page.path === "/" && ts;
+  const example = env.page.route === "/" && ts;
   const name = example
     ? code.includes("new TOTP")
       ? "TOTP"
@@ -124,13 +159,13 @@ md.renderer.rules.fence = (tokens, i, options, env) => {
     : esc(code);
   return `<div class="block ${ts ? "ts" : "shell"}"${example ? ' data-demo="' + name + '"' : ""}>
   ${ts && !example ? `<div class="caption">${name}</div>` : ""}
-  <button hidden type="button" class="copy" aria-label="Copy code">${icon("copy")}<span role="status"></span></button>
-  <pre tabindex="0"><code>${highlighted}</code></pre>${example ? `<div class="result"><span>${name} output</span><output>${name === "TOTP" ? "94287082" : "755224"} true</output><button type="button" hidden class="run">${icon("run")} Run</button></div>` : ""}</div>`;
+  <button hidden type="button" class="copy" aria-label="${esc(env.t("Copy code"))}">${icon("copy")}<span role="status"></span></button>
+  <pre tabindex="0"><code>${highlighted}</code></pre>${example ? `<div class="result"><span>${name} ${esc(env.t("Result"))}</span><output>${name === "TOTP" ? "94287082" : "755224"} true</output><button type="button" hidden class="run">${icon("run")} ${esc(env.t("Run"))}</button></div>` : ""}</div>`;
 };
 md.renderer.rules.heading_open = (tokens, i, options, env) => {
   const tag = tokens[i].tag;
   const name = tokens[i + 1].content.replace(/~~/g, "");
-  const slug = name
+  const slug = env.page.headings[env.heading++]
     .toLowerCase()
     .replace(/[^a-z0-9 -]/g, "")
     .replaceAll(" ", "-");
@@ -138,73 +173,130 @@ md.renderer.rules.heading_open = (tokens, i, options, env) => {
   env.ids.set(slug, count + 1);
   const id = count ? slug + "-" + count : slug;
   if (tag === "h2" || tag === "h3") env.toc.push({ id, name, tag });
-  return `<${tag} id="${id}">${tag === "h1" ? "" : `<a class="anchor" href="#${id}" aria-label="Link to ${esc(name)}">#</a>`}`;
+  return `<${tag} id="${id}">${tag === "h1" ? "" : `<a class="anchor" href="#${id}" aria-label="${esc(env.t("Link to"))} ${esc(name)}">#</a>`}`;
 };
 
-const search = [];
-for (const [file, page] of pages) {
-  const env = { page, toc: [], ids: new Map() };
-  // Resolve TypeDoc and guide links before rendering, so plain text has the same targets.
-  const source = page.source.replace(
-    /\]\(([^):]+?\.md)(#[^)]*)?\)/g,
-    (_, relative, anchor = "") => {
-      const target = pages.get(posix.join(posix.dirname(file), relative));
-      if (!target) throw Error(file + " links to " + relative);
-      return "](" + origin + target.path + anchor + ")";
+const catalog = new Set();
+const urls = [];
+for (const locale of locales) {
+  const { prefix, code } = locale;
+  if (extract && code !== "en") continue;
+  const messages =
+    code === "en"
+      ? null
+      : JSON.parse(readFileSync("site/locales/" + code + ".json", "utf8"));
+  const t = (key) => {
+    if (!messages) {
+      catalog.add(key);
+      return key;
     }
-  );
-  page.markdown = source;
-  write(page.mdPath, source + "\n");
-  const content = md.render(source.replaceAll("](" + origin + "/", "](/"), env);
-  search.push([
-    page.label,
-    page.path,
-    page.desc,
-    env.toc.map((t) => t.name).join(" ")
-  ]);
+    if (!Object.hasOwn(messages, key) || !messages[key]?.trim())
+      throw Error("Missing " + code + " translation: " + key);
+    return messages[key];
+  };
+  const pages = localize(locale, t);
+  const shared = { pages, origin, version: pkg.version, locale, t };
+  const search = [];
+  for (const [file, page] of pages) {
+    const env = { page, t, toc: [], ids: new Map(), heading: 0 };
+    // Resolve TypeDoc and guide links before rendering, so plain text has the same targets.
+    const source = page.source.replace(
+      /\]\(([^):]+?\.md)(#[^)]*)?\)/g,
+      (_, relative, anchor = "") => {
+        const target = pages.get(posix.join(posix.dirname(file), relative));
+        if (!target) throw Error(file + " links to " + relative);
+        return "](" + origin + target.path + anchor + ")";
+      }
+    );
+    page.markdown = source;
+    write(page.mdPath, source + "\n");
+    const content = md.render(
+      source.replaceAll("](" + origin + "/", "](/"),
+      env
+    );
+    if (env.heading !== page.headings.length)
+      throw Error("Heading mismatch: " + page.path);
+    urls.push(page);
+    search.push([
+      page.label,
+      page.path,
+      page.desc,
+      env.toc.map((t) => t.name).join(" ")
+    ]);
+    write(
+      page.path + "index.html",
+      render({ page, content, toc: env.toc, ...shared })
+    );
+  }
+  if (!prefix)
+    write(
+      "/404.html",
+      render({
+        page: {
+          path: "/404/",
+          route: "/",
+          title: "Page not found",
+          desc: "This documentation page could not be found."
+        },
+        content:
+          '<h1>Page not found</h1><p>Check the address, return to the <a href="/">quick start</a> or browse the <a href="/api/">API reference</a>.</p>',
+        toc: [],
+        ...shared
+      })
+    );
+  write(prefix + "/search.json", JSON.stringify(search));
+  const list = [...pages.values()];
+  const intro = `# otp-io\n\n> ${prefix ? pages.get("guides/index.md").desc : pkg.description}\n\n${t("Package version")} ${pkg.version} · \`npm install otp-io\`\n\n${t("Examples use test inputs. Keep real enrollment secrets private.")}\n`;
+  const links = (group) =>
+    group
+      .map((p) => `- [${p.title}](${origin}${p.mdPath}): ${p.desc}`)
+      .join("\n");
+  const languageLinks = locales
+    .map((l) => `- [${l.name}](${origin}${l.prefix}/llms.txt)`)
+    .join("\n");
   write(
-    page.path + "index.html",
-    render({ page, content, toc: env.toc, pages, origin, version: pkg.version })
+    prefix + "/llms.txt",
+    intro +
+      `\n## ${t("Guides")}\n\n${links(list.filter((p) => p.guide))}\n\n## API\n\n${links(list.filter((p) => !p.guide))}\n\n## ${t("Language")}\n\n${languageLinks}\n\n## ${t("Optional")}\n\n- [${t("Complete documentation")}](${origin}${prefix}/llms-full.txt)\n- [${t("Source")}](https://github.com/AlexXanderGrib/otp)\n`
+  );
+  write(
+    prefix + "/llms-full.txt",
+    intro +
+      list
+        .map(
+          (p) =>
+            `\n---\n\n${t("Source")}: ${origin}${p.path}\n\n${p.markdown}\n`
+        )
+        .join("")
   );
 }
-write(
-  "/404.html",
-  render({
-    page: {
-      path: "/404/",
-      title: "Page not found",
-      desc: "This documentation page could not be found."
-    },
-    content:
-      '<h1>Page not found</h1><p>Check the address, return to the <a href="/">quick start</a> or browse the <a href="/api/">API reference</a>.</p>',
-    toc: [],
-    pages,
-    origin,
-    version: pkg.version
-  })
-);
-write("/search.json", JSON.stringify(search));
-const list = [...pages.values()];
-const intro = `# otp-io\n\n> ${pkg.description}\n\nPackage version ${pkg.version}. Install with \`npm install otp-io\`. Examples use test inputs. Keep real enrollment secrets private.\n`;
-const links = (group) =>
-  group
-    .map((p) => `- [${p.title}](${origin}${p.mdPath}): ${p.desc}`)
-    .join("\n");
-write(
-  "/llms.txt",
-  intro +
-    `\n## Guides\n\n${links(list.filter((p) => p.guide))}\n\n## API\n\n${links(list.filter((p) => !p.guide))}\n\n## Optional\n\n- [Complete documentation](${origin}/llms-full.txt)\n- [Source](https://github.com/AlexXanderGrib/otp)\n`
-);
-write(
-  "/llms-full.txt",
-  intro +
-    list
-      .map((p) => `\n---\n\nSource: ${origin}${p.path}\n\n${p.markdown}\n`)
-      .join("")
-);
+if (extract) {
+  const target = "node_modules/.cache/otp-io-messages.json";
+  mkdirSync(dirname(target), { recursive: true });
+  writeFileSync(
+    target,
+    JSON.stringify(
+      Object.fromEntries([...catalog].map((k) => [k, ""])),
+      null,
+      2
+    ) + "\n"
+  );
+  console.log("English source strings exported to " + target);
+  process.exit(0);
+}
 write(
   "/sitemap.xml",
-  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${list.map((p) => `<url><loc>${origin}${p.path}</loc></url>`).join("\n")}\n</urlset>\n`
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls
+    .map(
+      (p) =>
+        `<url><loc>${origin}${p.path}</loc>\n${alternates(p.route)
+          .map(
+            ([lang, path]) =>
+              `<xhtml:link rel="alternate" hreflang="${lang}" href="${origin}${path}"/>`
+          )
+          .join("\n")}\n</url>`
+    )
+    .join("\n")}\n</urlset>\n`
 );
 write(
   "/robots.txt",
@@ -231,4 +323,4 @@ await build({
     lib: { entry: "site/demo.js", formats: ["es"], fileName: () => "demo.js" }
   }
 });
-console.log(`Built ${pages.size} pages for ${origin}`);
+console.log(`Built ${urls.length} pages for ${origin}`);

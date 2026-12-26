@@ -83,7 +83,7 @@ dialog a:hover {
 }
 .skip {
   position: fixed;
-  left: 12px;
+  inset-inline-start: 12px;
   top: -60px;
   padding: 8px;
   background: var(--bg);
@@ -119,7 +119,7 @@ aside a,
 }
 .bar {
   height: var(--bar);
-  gap: 24px;
+  gap: clamp(12px, 1.7vw, 24px);
   font-size: 14px;
   font-weight: 550;
 }
@@ -141,8 +141,8 @@ kbd {
   padding: 0 6px;
 }
 .version {
-  margin-left: -13px;
-  margin-right: 30px;
+  margin-inline-start: -7px;
+  margin-inline-end: 8px;
 }
 .top {
   line-height: var(--bar);
@@ -166,11 +166,11 @@ kbd {
   border: 1px solid var(--line);
   color: var(--muted);
   font-size: 13px;
-  width: 208px;
+  width: 218px;
   padding: 8px 10px;
 }
 kbd {
-  margin-left: auto;
+  margin-inline-start: auto;
   background: var(--bg);
 }
 .mobile,
@@ -191,8 +191,8 @@ aside {
   overflow: auto;
 }
 .side {
-  border-right: 1px solid var(--line);
-  padding-right: 20px;
+  border-inline-end: 1px solid var(--line);
+  padding-inline-end: 20px;
 }
 nav,
 aside {
@@ -215,7 +215,8 @@ section strong svg {
 section a,
 .mobile nav > a {
   display: block;
-  padding: 6px 9px 6px 26px;
+  padding: 6px 9px;
+  padding-inline-start: 26px;
   border-radius: 7px;
   line-height: 1.6;
 }
@@ -234,7 +235,7 @@ aside a {
   padding: 5px 0;
 }
 aside .h3 {
-  padding-left: 12px;
+  padding-inline-start: 12px;
 }
 hr {
   border: 0;
@@ -301,7 +302,7 @@ li {
 }
 ul,
 ol {
-  padding-left: 23px;
+  padding-inline-start: 23px;
 }
 article a,
 .tools a,
@@ -321,8 +322,8 @@ article a strong {
 }
 .anchor {
   position: absolute;
-  right: 100%;
-  padding-right: 6px;
+  inset-inline-end: 100%;
+  padding-inline-end: 6px;
   opacity: 0;
   text-decoration: none;
 }
@@ -362,17 +363,17 @@ pre:focus-visible {
   outline-offset: -3px;
 }
 .shell pre {
-  padding-right: 50px;
+  padding-inline-end: 50px;
 }
 .shell code:before {
   content: "$";
-  margin-right: 13px;
+  margin-inline-end: 13px;
   color: var(--accent);
 }
 .copy {
   position: absolute;
   top: 5px;
-  right: 7px;
+  inset-inline-end: 7px;
   flex-direction: row-reverse;
   font-size: 12px;
   gap: 4px;
@@ -429,12 +430,12 @@ output {
   font-size: 15px;
 }
 .run {
-  margin-left: auto;
+  margin-inline-start: auto;
   background: #a4f6d1;
   color: #102a29;
   padding: 7px 14px;
   font-weight: 650;
-  white-space: nowrap;
+  white-space: normal;
   gap: 5px;
 }
 .run svg {
@@ -445,7 +446,7 @@ output {
   margin: 10px 0 0;
 }
 .switch {
-  float: right;
+  float: inline-end;
   display: flex;
   border-radius: 9px;
   background: var(--pale);
@@ -474,7 +475,7 @@ table {
 }
 th,
 td {
-  text-align: left;
+  text-align: start;
   padding: 10px;
   border-bottom: 1px solid var(--line);
   vertical-align: top;
@@ -495,7 +496,7 @@ th {
   font-weight: 600;
 }
 .pager a:last-child {
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 dialog {
   width: min(92vw, 540px);
@@ -572,7 +573,7 @@ dialog a {
     background: var(--bg);
     position: absolute;
     top: 100%;
-    left: 0;
+    inset-inline-start: 0;
     width: 100%;
     max-height: calc(100dvh - var(--bar));
     overflow: auto;
@@ -591,15 +592,16 @@ dialog a {
     font-size: 32px;
   }
   .anchor {
-    right: auto;
-    left: 100%;
-    padding: 0 0 0 3px;
+    inset-inline-end: auto;
+    inset-inline-start: 100%;
+    padding: 0;
+    padding-inline-start: 3px;
     font-size: 16px;
   }
   h2,
   h3,
   h4 {
-    margin-right: 14px;
+    margin-inline-end: 14px;
   }
 }
 @media (max-width: 600px) {
@@ -657,7 +659,7 @@ dialog a {
 }
 [data-demo] .result {
   order: -1;
-  padding-right: 54px;
+  padding-inline-end: 54px;
   border: 0;
   border-bottom: 1px solid #393a51;
 }
@@ -670,12 +672,11 @@ dialog a {
     top: 8px;
   }
   [data-demo] .result {
-    padding-right: 42px;
+    padding-inline-end: 42px;
   }
   [data-demo] .result span {
     font-size: 11px;
-    max-width: 40px;
-    line-height: 1.15;
+    display: none;
   }
 }
 @media (max-width: 600px) {
@@ -699,5 +700,121 @@ dialog a {
   }
   .comparison :is(td, th) {
     padding: 9px;
+  }
+}
+
+.languages {
+  position: relative;
+}
+.languages summary {
+  gap: 6px;
+  height: 36px;
+  padding: 0 8px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 620;
+}
+.languages summary:hover,
+.languages[open] summary,
+.languages nav [aria-current] {
+  background: var(--tint);
+  color: var(--accent);
+}
+.languages nav {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px 8px;
+  position: absolute;
+  inset-inline-end: 0;
+  top: calc(100% + 10px);
+  width: min(342px, 94vw);
+  max-height: calc(100dvh - var(--bar) - 12px);
+  padding: 10px;
+  overflow: auto;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 12px 32px #12132924;
+  color: var(--text);
+}
+.languages a {
+  padding: 8px 10px;
+  border-radius: 7px;
+}
+.languages a:hover {
+  background: var(--pale);
+}
+.languages nav [aria-current] {
+  font-weight: 650;
+}
+.languages nav [aria-current]::after {
+  content: "✓";
+  float: inline-end;
+}
+.languages a:lang(ar),
+:lang(ar) :is(h1, h2, h3, h4, nav, body),
+:is(:lang(hi), :lang(bn)):is(body, h1, h2, h3, h4) {
+  letter-spacing: normal;
+}
+.shell,
+pre,
+code,
+output,
+.brand,
+.version,
+.switch,
+.caption {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+:is(.side, aside, .mobile nav) {
+  overflow-wrap: anywhere;
+}
+#search span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#search svg,
+.run svg {
+  flex: none;
+}
+@media (max-width: 1050px) {
+  #search {
+    width: auto;
+  }
+  #search span,
+  kbd {
+    display: none;
+  }
+}
+@media (max-width: 840px) {
+  .languages {
+    position: static;
+  }
+  .languages nav {
+    inset-inline-end: 3%;
+    width: min(342px, 94%);
+    top: 100%;
+  }
+  .languages a {
+    padding-block: 10px;
+  }
+  .languages summary {
+    padding-inline: 5px;
+  }
+}
+@media (max-width: 450px) {
+  .version {
+    display: none;
+  }
+  .bar {
+    gap: 3px;
+  }
+  .languages summary {
+    font-size: 12px;
+  }
+  .copy span:not(:empty) {
+    max-width: 130px;
   }
 }

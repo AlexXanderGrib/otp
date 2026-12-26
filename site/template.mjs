@@ -1,3 +1,4 @@
+import { locales, alternates } from "./i18n.mjs";
 import MarkdownIt from "markdown-it";
 const esc = new MarkdownIt().utils.escapeHtml;
 // Run before CSS and body parsing so a saved preference wins on the first paint.
@@ -11,6 +12,8 @@ export const themeScript = `(() => {
   document.querySelector('meta[name="color-scheme"]').content = theme;
 })();`;
 const paths = {
+  globe:
+    "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M3 12h18M12 3c5 5 5 13 0 18-5-5-5-13 0-18",
   copy: "M8 8h12v13H8z M15 5V3H3v13h2",
   run: "M6 4l13 8-13 8z",
   menu: "M3 6h18M3 12h18M3 18h18",
@@ -25,14 +28,42 @@ const paths = {
 export const icon = (name) =>
   `<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[name]}"/></svg>`;
 const repo = "https://github.com/AlexXanderGrib/otp";
-export function render({ page, content, toc, pages, origin, version }) {
+export function render({
+  page,
+  content,
+  toc,
+  pages,
+  origin,
+  version,
+  locale,
+  t
+}) {
+  const { lang, dir, prefix, og, code } = locale;
+  const label = (key) => esc(t(key));
+  const switcher = locales
+    .map(
+      (l) =>
+        `<a href="${l.prefix + page.route}" hreflang="${l.lang}" lang="${l.lang}" dir="${l.dir}"${l.code === code ? ' aria-current="page"' : ""}>${l.name}</a>`
+    )
+    .join("");
+  const feedback = Object.fromEntries(
+    Object.entries({
+      copied: "Copied",
+      manual: "Select manually",
+      running: "Running…",
+      again: "Run again",
+      failed: "Check Web Crypto and your connection.",
+      empty: "No matches",
+      unavailable: "Search unavailable. Use the navigation links."
+    }).map(([k, v]) => [k, t(v)])
+  );
   const list = [...pages.values()];
   const guides = list.filter((p) => p.guide);
-  const api = list.filter((p) => !p.guide && p.path.split("/").length <= 4);
+  const api = list.filter((p) => !p.guide && p.route.split("/").length <= 4);
   const link = (p) =>
     `<a href="${p.path}"${p.path === page.path ? ' aria-current="page"' : ""}>${esc(p.label)}</a>`;
   const group = (name, items, symbol) =>
-    `<section><strong>${icon(symbol)}${name}</strong>${items.map(link).join("")}</section>`;
+    `<section><strong>${icon(symbol)}${label(name)}</strong>${items.map(link).join("")}</section>`;
   const sidebar =
     group("Get started", guides.slice(0, 1), "book") +
     group(
@@ -55,13 +86,20 @@ export function render({ page, content, toc, pages, origin, version }) {
   const meta = page.mdPath
     ? `<link rel="canonical" href="${canonical}">
 <link rel="alternate" type="text/markdown" href="${origin}${page.mdPath}">
+${alternates(page.route)
+  .map(
+    ([lang, url]) =>
+      `<link rel="alternate" hreflang="${lang}" href="${origin}${url}">`
+  )
+  .join("\n")}
+<meta property="og:locale" content="${og}">
 <meta property="og:url" content="${canonical}"><meta property="og:title" content="${title}">
 <meta property="og:description" content="${desc}"><meta property="og:type" content="website">
-<meta property="og:image" content="${origin}/social.png"><meta property="og:image:alt" content="otp-io — TOTP and HOTP in TypeScript">
+<meta property="og:image" content="${origin}/social.png"><meta property="og:image:alt" content="otp-io — ${label("TOTP and HOTP in TypeScript")}">
 <meta name="twitter:card" content="summary_large_image">`
     : '<meta name="robots" content="noindex">';
   return `<!doctype html>
-<html lang="en"><head>
+<html lang="${lang}" dir="${dir}"><head>
 <meta charset="utf-8"><meta name="color-scheme" content="light dark">
 <script>${themeScript}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -69,31 +107,35 @@ export function render({ page, content, toc, pages, origin, version }) {
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css"><script src="/client.js" defer></script>
-</head><body>
-<a class="skip" href="#main">Skip to content</a>
+</head><body data-prefix="${prefix}" data-messages="${esc(JSON.stringify(feedback))}">
+<a class="skip" href="#main">${label("Skip to content")}</a>
 <header><div class="bar">
-<a class="brand" href="/"><img alt="" src="/favicon.svg" width="34" height="34">otp-io</a>
+<a class="brand" href="${prefix}/"><img alt="" src="/favicon.svg" width="34" height="34">otp-io</a>
 <a class="version" href="${repo}/releases/tag/v${version}">v${version}</a>
-<a class="top" href="/" ${page.guide ? 'aria-current="true"' : ""}>Guides</a>
-<a class="top" href="/api/" ${page.path.startsWith("/api/") ? 'aria-current="true"' : ""}>API</a>
+<a class="top" href="${prefix}/" ${page.guide ? 'aria-current="true"' : ""}>${label("Guides")}</a>
+<a class="top" href="${prefix}/api/" ${page.route.startsWith("/api/") ? 'aria-current="true"' : ""}>API</a>
 <div class="spacer"></div>
-<button id="search" aria-label="Search documentation" hidden>${icon("search")}<span>Search docs</span><kbd>/</kbd></button>
+<button id="search" aria-label="${label("Search documentation")}" hidden>${icon("search")}<span>${label("Search docs")}</span><kbd>/</kbd></button>
 <a class="external" href="https://www.npmjs.com/package/otp-io">npm ${icon("link")}</a>
 <a class="external" href="${repo}">GitHub ${icon("link")}</a>
-<button id="theme" hidden aria-label="Toggle dark mode">${icon("moon")}</button>
-<details class="mobile"><summary aria-label="Navigation">${icon("menu")}</summary><nav aria-label="Mobile navigation">${sidebar}<a href="${repo}">GitHub ↗</a><a href="https://www.npmjs.com/package/otp-io">npm ↗</a></nav></details>
+<details class="languages" name="menus">
+<summary aria-label="${label("Language")} · ${locale.name}" title="${label("Language")}">${icon("globe")}<bdi>${code.toUpperCase()}</bdi></summary>
+<nav aria-label="${label("Language")}">${switcher}</nav>
+</details>
+<button id="theme" hidden aria-label="${label("Toggle dark mode")}">${icon("moon")}</button>
+<details class="mobile" name="menus"><summary aria-label="${label("Navigation")}">${icon("menu")}</summary><nav aria-label="${label("Mobile navigation")}">${sidebar}<a href="${repo}">GitHub ↗</a><a href="https://www.npmjs.com/package/otp-io">npm ↗</a></nav></details>
 </div></header>
 <div class="layout">
-<nav class="side" aria-label="Documentation">${sidebar}</nav>
+<nav class="side" aria-label="${label("Documentation")}">${sidebar}</nav>
 <main id="main">
-<div class="eyebrow">${page.guide ? (index === 0 ? "Get started" : page.comparison ? "Compare & migrate" : "Guides") : "Documentation"}<span>/</span>${esc(page.label ?? "404")}</div>
+<div class="eyebrow">${label(page.guide ? (index === 0 ? "Get started" : page.comparison ? "Compare & migrate" : "Guides") : "Documentation")}<span>/</span>${esc(page.label ?? "404")}</div>
 <article${page.comparison ? ' class="comparison"' : ""}>${content}</article>
-${page.mdPath ? `<div class="tools"><a href="${page.mdPath}">${icon("file")} View Markdown</a><a href="/llms.txt">llms.txt</a></div>` : ""}
-${page.guide ? `<nav class="pager" aria-label="Adjacent pages">${prev ? `<a href="${prev.path}">← ${esc(prev.label)}</a>` : ""}<a href="${next.path}">${esc(next.label)} →</a></nav>` : ""}
+${page.mdPath ? `<div class="tools"><a href="${page.mdPath}">${icon("file")} ${label("View Markdown")}</a><a href="${prefix}/llms.txt">llms.txt</a></div>` : ""}
+${page.guide ? `<nav class="pager" aria-label="${label("Adjacent pages")}">${prev ? `<a href="${prev.path}">${dir === "rtl" ? "→" : "←"} ${esc(prev.label)}</a>` : ""}<a href="${next.path}">${esc(next.label)} ${dir === "rtl" ? "←" : "→"}</a></nav>` : ""}
 </main>
-<aside>${toc.length ? `<strong>${icon("list")}On this page</strong>${toc.map((t) => `<a class="${t.tag}" href="#${t.id}">${esc(t.name)}</a>`).join("")}` : ""}
-${page.mdPath ? `<hr><a href="${page.mdPath}">${icon("file")} View Markdown</a><a href="/llms.txt">${icon("code")} llms.txt</a>` : ""}</aside>
+<aside>${toc.length ? `<strong>${icon("list")}${label("On this page")}</strong>${toc.map((t) => `<a class="${t.tag}" href="#${t.id}">${esc(t.name)}</a>`).join("")}` : ""}
+${page.mdPath ? `<hr><a href="${page.mdPath}">${icon("file")} ${label("View Markdown")}</a><a href="${prefix}/llms.txt">${icon("code")} llms.txt</a>` : ""}</aside>
 </div>
-<dialog aria-label="Search documentation"><form method="dialog"><input type="search" placeholder="Search guides and API…" aria-label="Search" autofocus><button>Close</button></form><div id="matches"></div></dialog>
+<dialog aria-label="${label("Search documentation")}"><form method="dialog"><input type="search" placeholder="${label("Search guides and API…")}" aria-label="${label("Search")}" autofocus><button>${label("Close")}</button></form><div id="matches"></div></dialog>
 </body></html>`;
 }

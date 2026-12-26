@@ -1,3 +1,4 @@
+import { locales } from "./i18n.mjs";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import {
@@ -31,7 +32,27 @@ const assets = new Map(
   ])
 );
 const map = assets.get("/sitemap.xml");
+const sitemap = new Map(
+  [...map.matchAll(/<url><loc>([^<]+)<\/loc>([\s\S]*?)<\/url>/g)].map(
+    ([, url, body]) => [url, body]
+  )
+);
 const titles = new Set();
+const snippets = (text) => text.match(/<pre[^>]*>[\s\S]*?<\/pre>/g) ?? [];
+const headings = (text) => text.match(/<h[1-6] id="[^"]+">/g);
+const languageLinks = (text) =>
+  [
+    ...text.matchAll(
+      /(?:<link|<xhtml:link) rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g
+    )
+  ].map(([, lang, url]) => [lang, url]);
+for (const { prefix } of locales) {
+  const search = JSON.parse(assets.get(prefix + "/search.json"));
+  for (const [, path] of search)
+    assert(path.startsWith(prefix + "/") && assets.has(path), path);
+  assert.equal(search.length * locales.length, sitemap.size);
+}
+
 for (const [path, content] of assets) {
   if (!path.endsWith("/") && path !== "/404.html") continue;
   assert.equal(content.match(/<h1\b/g)?.length, 1, path);
@@ -43,16 +64,41 @@ for (const [path, content] of assets) {
   const hash = createHash("sha256").update(script).digest("base64");
   assert(assets.get("/_headers").includes("'sha256-" + hash + "'"), path);
   const title = content.match(/<title>(.+?)<\/title>/)?.[1];
-  assert(title && !titles.has(title), title);
-  titles.add(title);
+  const lang = content.match(/<html lang="([^"]+)"/)[1];
+  const { prefix, dir } = locales.find((l) => l.lang === lang);
+  assert(content.includes(`<html lang="${lang}" dir="${dir}">`), path);
+  assert(title && !titles.has(lang + title), title);
+  titles.add(lang + title);
   if (path !== "/404.html") {
-    assert(map.includes("<loc>" + origin + path + "</loc>"), path);
+    const route = path.slice(prefix.length);
+    assert(path.startsWith(prefix + "/"), path);
+    const english = assets.get(route);
+    assert.deepEqual(headings(content), headings(english), path);
+    assert.deepEqual(snippets(content), snippets(english), path);
+    assert.match(content, /<meta name="description" content="[^"]+">/);
+    const links = locales.map((l) => [l.lang, origin + l.prefix + route]);
+    links.push(["x-default", origin + route]);
+    assert.deepEqual(languageLinks(content), links, path);
+    assert.deepEqual(languageLinks(sitemap.get(origin + path)), links, path);
+    for (const l of locales)
+      assert(
+        content.includes(`href="${l.prefix + route}" hreflang="${l.lang}"`),
+        path
+      );
+    for (const [, href] of content
+      .match(/<article[\s\S]*?<\/article>/)[0]
+      .matchAll(/href="(\/[^"]*)"/g)) {
+      assert(
+        href.startsWith(prefix + "/"),
+        path + " points outside locale to " + href
+      );
+    }
     assert(
       content.includes('rel="canonical" href="' + origin + path + '"'),
       path
     );
     const alt = content.match(/type="text\/markdown" href="([^"]+)"/)[1];
-    assert(assets.get("/llms.txt").includes("(" + alt + ")"), alt);
+    assert(assets.get(prefix + "/llms.txt").includes("(" + alt + ")"), alt);
   }
   for (const [, href] of content.matchAll(/(?:href|src)="([^"]+)"/g)) {
     const url = new URL(href, origin + path);

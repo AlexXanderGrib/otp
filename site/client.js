@@ -1,6 +1,8 @@
 const find = (selector) => document.querySelector(selector);
 const all = (selector) => Array.from(document.querySelectorAll(selector));
 
+const { prefix, messages } = document.body.dataset;
+const feedback = JSON.parse(messages);
 const theme = find("#theme");
 function setTheme(dark) {
   document.documentElement.dataset.theme = dark ? "dark" : "light";
@@ -25,9 +27,9 @@ for (const button of all(".copy")) {
       await navigator.clipboard.writeText(
         button.nextElementSibling.textContent
       );
-      status.textContent = "Copied";
+      status.textContent = feedback.copied;
     } catch {
-      status.textContent = "Select manually";
+      status.textContent = feedback.manual;
     }
     setTimeout(() => (status.textContent = ""), 1800);
   };
@@ -52,13 +54,13 @@ if (examples.length) {
     run.onclick = async () => {
       const output = block.querySelector("output");
       run.disabled = true;
-      output.textContent = "Running…";
+      output.textContent = feedback.running;
       try {
         const demo = await import("/demo.js");
         output.textContent = await demo.run(block.dataset.demo);
-        run.lastChild.textContent = " Run again";
+        run.lastChild.textContent = " " + feedback.again;
       } catch {
-        output.textContent = "Check Web Crypto and your connection.";
+        output.textContent = feedback.failed;
       }
       run.disabled = false;
     };
@@ -81,11 +83,14 @@ function match() {
       const link = document.createElement("a");
       link.href = url;
       link.textContent =
-        label + (url.startsWith("/api/") ? " · " + url.split("/")[2] : "");
+        label +
+        (url.startsWith(prefix + "/api/")
+          ? " · " + url.slice(prefix.length).split("/")[2]
+          : "");
       return link;
     })
   );
-  if (!found.length) results.textContent = "No matches";
+  if (!found.length) results.textContent = feedback.empty;
 }
 input.oninput = match;
 search.hidden = false;
@@ -93,14 +98,20 @@ search.onclick = async () => {
   dialog.showModal();
   input.select();
   try {
-    if (!pages.length) pages = await (await fetch("/search.json")).json();
+    if (!pages.length)
+      pages = await (await fetch(prefix + "/search.json")).json();
     match();
   } catch {
-    results.textContent = "Search unavailable. Use the navigation links.";
+    results.textContent = feedback.unavailable;
   }
 };
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") find(".mobile").open = false;
+  if (event.key === "Escape") {
+    for (const menu of all("header details[open]")) {
+      menu.open = false;
+      menu.querySelector("summary").focus();
+    }
+  }
   if (
     !dialog.open &&
     (event.key === "/" ||
@@ -119,8 +130,15 @@ document.addEventListener("keydown", (event) => {
   }
 });
 document.addEventListener("click", (e) => {
-  if (!e.target.closest("summary")) find(".mobile").open = false;
+  for (const menu of all("header details[open]")) {
+    if (!menu.contains(e.target)) menu.open = false;
+  }
 });
+function preserveSection() {
+  for (const a of all(".languages a")) a.hash = window.location.hash;
+}
+preserveSection();
+window.addEventListener("hashchange", preserveSection);
 const links = all("aside a[href^='#']");
 function track() {
   const current =
