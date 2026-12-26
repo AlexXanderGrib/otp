@@ -4,6 +4,10 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # TypeDoc 0.28 and typescript-eslint 8 require the TypeScript 6 compiler API.
+    ignore:
+      - dependency-name: typescript
+        versions: ["7.x"]
     groups:
       development:
         dependency-type: development

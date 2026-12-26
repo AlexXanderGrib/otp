@@ -5,11 +5,11 @@
 
 ## Development
 
-Use Node.js 22.12+ on the 22.x line, or Node.js 24. Run `npm ci`, then `npm run typecheck`, `npm run lint` and `npm test -- --coverage`. Vite produces CommonJS and ESM bundles. TypeScript emits declarations and TypeDoc generates the API reference when you run `npm run build`.
+Use Node.js 22.12+ on the 22.x line, Node.js 24 or Node.js 26. Run `npm ci`, then `npm run typecheck`, `npm run lint` and `npm test -- --coverage`. Vite produces CommonJS and ESM bundles. TypeScript emits declarations and TypeDoc generates the API reference when you run `npm run build`.
 
 Run `npm run build:docs` to regenerate the [Markdown API reference](./docs/api/README.md) from JSDoc. Include the generated files with API changes. Run `npm run check:docs` to compare them with a fresh build without modifying the reference. Both CI and the release workflow fail on TypeDoc warnings or differences, including missing and extra pages.
 
-Run `npm pack` and pass the resulting tarball to `npm run test:package -- <tarball>` to check the installed CommonJS and ESM entry points. This also checks that the example Vite bundle stays within 4 KiB gzipped.
+Run `npm pack` and pass the resulting tarball to `npm run test:package -- <tarball>` to check the installed CommonJS and ESM entry points. This also checks the 20 KiB npm tarball limit and the 4 KiB gzipped browser bundle limit.
 
 ## Set up npm Trusted Publishing
 

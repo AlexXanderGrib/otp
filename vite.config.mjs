@@ -1,9 +1,9 @@
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
+  envDir: false,
   build: {
     target: "es2017",
-    minify: false,
     lib: {
       entry: {
         index: "src/index.ts",
@@ -13,7 +13,12 @@ export default defineConfig({
       formats: ["es", "cjs"],
       fileName: (format, name) => name + (format === "es" ? ".mjs" : ".js")
     },
-    rolldownOptions: { external: ["crypto"] }
+    rolldownOptions: {
+      external: ["crypto"],
+      output: {
+        minify: { compress: false, mangle: { keepNames: true }, codegen: true }
+      }
+    }
   },
   test: {
     coverage: {

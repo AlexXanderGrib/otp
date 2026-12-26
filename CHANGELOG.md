@@ -1,6 +1,11 @@
 # Changelog
 
-## 1.3.0 (unreleased)
+## 1.3.1 (2026-12-26)
+
+- Reduced the npm download by minifying JavaScript and keeping source files, generated API pages and contributor guides in the repository. Type declarations and all CommonJS and ESM entry points are included.
+- Updated the [homepage](https://otp.xxhax.com/), examples, development tools and CI actions.
+
+## 1.3.0 (2026-12-13)
 
 ### Upgrading from 1.2.7
 
@@ -18,4 +23,4 @@
 ### Fixed
 
 - HOTP and TOTP preserve leading zeros and use the full counter, including values above 32 bits. Store codes as strings.
-- The [Markdown API reference](./docs/api/README.md) is generated from JSDoc and checked in CI and before publishing.
+- The [Markdown API reference](https://github.com/AlexXanderGrib/otp/blob/main/docs/api/README.md) is generated from JSDoc and checked in CI and before publishing.

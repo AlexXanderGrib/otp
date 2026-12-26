@@ -1,7 +1,7 @@
 {
   "name": "otp-io",
-  "version": "1.3.0",
-  "description": "🕖 Typed library to work 2fa via Google Authenticator/Time-based TOTP/Hmac-based HOTP",
+  "version": "1.3.1",
+  "description": "Zero-dependency TypeScript library for TOTP and HOTP in Node.js and browsers. Generate and verify codes, parse and build otpauth:// URIs for Google Authenticator.",
   "scripts": {
     "test": "vitest run",
     "test:package": "node scripts/test-package.mjs",
@@ -61,27 +61,29 @@
     "url": "git+https://github.com/AlexXanderGrib/otp.git"
   },
   "keywords": [
-    "2fa",
-    "otp",
+    "totp",
     "hotp",
-    "topt",
+    "otp",
+    "typescript",
     "google authenticator",
+    "google-authenticator",
+    "otpauth",
+    "2fa",
+    "mfa",
     "authenticator",
     "one time password",
     "one-time-password",
     "authentication",
     "2 factor",
     "node",
+    "nodejs",
     "browser",
-    "frontend",
-    "backend"
+    "webcrypto",
+    "rfc4226",
+    "rfc6238"
   ],
   "files": [
     "dist/",
-    "docs/api/**/*.md",
-    "src/*.ts",
-    "src/crypto/",
-    "examples/",
     "index.js",
     "index.mjs",
     "index.d.mts",
@@ -95,12 +97,7 @@
     "crypto.js",
     "crypto.d.ts",
     "favicon.svg",
-    "README.md",
-    "CHANGELOG.md",
-    "CONTRIBUTING.md",
-    "LICENSE.txt",
-    "SECURITY.md",
-    "CODE_OF_CONDUCT.md"
+    "CHANGELOG.md"
   ],
   "author": "Alexander G <me@alexxgrib.me> (https://alexxgrib.me/)",
   "maintainers": [
@@ -110,18 +107,18 @@
   "bugs": {
     "url": "https://github.com/AlexXanderGrib/otp/issues"
   },
-  "homepage": "https://github.com/AlexXanderGrib/otp#readme",
+  "homepage": "https://otp.xxhax.com/",
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@types/node": "^22.20.8",
+    "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^10.17.0",
-    "prettier": "^3.10.2",
+    "prettier": "^3.10.3",
     "typedoc": "^0.28.20",
     "typedoc-plugin-markdown": "^4.14.1",
     "typescript": "~6.0.3",
-    "typescript-eslint": "^8.75.0",
-    "vite": "^8.4.2",
+    "typescript-eslint": "^8.77.0",
+    "vite": "^8.4.6",
     "vitest": "^5.1.2"
   },
   "engines": {

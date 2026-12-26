@@ -1,79 +1,66 @@
-# OTP io
+# otp-io · TOTP and HOTP for TypeScript
 
-> Typed HOTP and TOTP for Node.js and the web
+<img src="./favicon.svg" align="right" alt="" width="80" height="80">
 
-<img src="./favicon.svg" align="right" alt="OTP io logo" width="96" height="96">
+**otp-io** generates and verifies one-time passwords in Node.js and browsers with zero runtime dependencies. It supports Google Authenticator, parses and builds `otpauth://` enrollment URIs, and includes TypeScript declarations for ESM and CommonJS.
 
-[![Test Status](https://github.com/AlexXanderGrib/otp/actions/workflows/test.yml/badge.svg)](https://github.com/AlexXanderGrib/otp)
-[![Downloads](https://img.shields.io/npm/dt/otp-io.svg)](https://npmjs.com/package/otp-io)
-[![last commit](https://img.shields.io/github/last-commit/AlexXanderGrib/otp.svg)](https://github.com/AlexXanderGrib/otp)
-[![codecov](https://img.shields.io/codecov/c/github/AlexXanderGrib/otp/main.svg)](https://codecov.io/gh/AlexXanderGrib/otp)
-[![GitHub](https://img.shields.io/github/stars/AlexXanderGrib/otp.svg)](https://github.com/AlexXanderGrib/otp)
-[![otp-io](https://snyk.io/advisor/npm-package/otp-io/badge.svg)](https://snyk.io/advisor/npm-package/otp-io)
-[![Known Vulnerabilities](https://snyk.io/test/npm/otp-io/badge.svg)](https://snyk.io/test/npm/otp-io)
-[![Quality](https://img.shields.io/npms-io/quality-score/otp-io.svg?label=quality%20%28npms.io%29&)](https://npms.io/search?q=otp-io)
-[![npm](https://img.shields.io/npm/v/otp-io.svg)](https://npmjs.com/package/otp-io)
-[![license MIT](https://img.shields.io/npm/l/otp-io.svg)](https://github.com/AlexXanderGrib/otp/blob/main/LICENSE.txt)
-[![Size](https://img.shields.io/bundlephobia/minzip/otp-io)](https://bundlephobia.com/package/otp-io)
+[![Tests](https://github.com/AlexXanderGrib/otp/actions/workflows/test.yml/badge.svg)](https://github.com/AlexXanderGrib/otp/actions/workflows/test.yml)
+[![npm](https://img.shields.io/npm/v/otp-io.svg)](https://www.npmjs.com/package/otp-io)
+[![MIT](https://img.shields.io/npm/l/otp-io.svg)](./LICENSE.txt)
 
-[Example](#how-it-works) &bull; [API reference](./docs/api/README.md) &bull; [Changelog](./CHANGELOG.md)
+```sh
+npm install otp-io
+```
 
-## Why use this lib?
+[Quick start](https://otp.xxhax.com/) · [API reference](https://otp.xxhax.com/api/) · [Node.js and browser adapters](#nodejs-and-browser-adapters) · [Upgrade from 1.2.x](#upgrading-from-12x-to-130) · [Changelog](./CHANGELOG.md)
 
-- **Small.** Tree-shakable, 0 dependencies
-- **Tested.** Compatibility with [Google Authenticator](https://github.com/google/google-authenticator/wiki/Key-Uri-Format) and with [RFC4226 (HOTP)](https://www.ietf.org/rfc/rfc4226.txt) and [RFC6238 (TOTP)](https://www.ietf.org/rfc/rfc6238.txt)
+| Task | API |
+| --- | --- |
+| Verify a time-based code from an authenticator app | [TOTP](https://github.com/AlexXanderGrib/otp/blob/main/docs/api/otp-io/classes/TOTP.md) |
+| Work with a counter-based token | [HOTP](https://github.com/AlexXanderGrib/otp/blob/main/docs/api/otp-io/classes/HOTP.md) |
+| Build an enrollment URI for a QR renderer | [getKeyUri](https://github.com/AlexXanderGrib/otp/blob/main/docs/api/otp-io/functions/getKeyUri.md) |
+| Read an existing enrollment URI | [parseKeyUri](https://github.com/AlexXanderGrib/otp/blob/main/docs/api/otp-io/functions/parseKeyUri.md) |
 
-## Install
+## Verify a TOTP code in TypeScript
 
-- `npm`
-  ```bash
-  npm i otp-io
-  ```
-- `Yarn`
-  ```bash
-  yarn add otp-io
-  ```
-
-## What is this?
-
-- HOTP uses a shared secret and an incrementing counter to generate a numeric code.
-- TOTP uses the number of complete time steps since the Unix epoch as its HOTP counter.
-- The defaults for authenticator apps are SHA-1, six digits and a 30-second time step.
-
-## How it works?
+This example uses the public [RFC 6238 test vectors](https://github.com/AlexXanderGrib/otp/blob/main/src/__tests__/totp.test.ts) with a fixed time and an eight-digit code. It runs without network access.
 
 ```typescript
-// 1. Import library - use totp (code changes with time)
-import { totp, generateKey, getKeyUri } from "otp-io";
-// 2. Import crypto adapter. 
-// Specify `crypto-node` or `crypto-web` if node/bundler cannot 
-// detect correct version
-import { hmac, randomBytes } from "otp-io/crypto";
+import { TOTP, importKey } from "otp-io";
+import { hmac } from "otp-io/crypto";
 
-// 3. Generate a 20-byte secret
+const secret = importKey("GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ");
+const token = new TOTP(hmac, { secret, digits: 8 });
+const accepted = await token.checkCode("94287082", { now: new Date(59000) });
+console.log(accepted); // true
+```
+
+For sign-in, verify on the server using the enrolled account's secret and the current time. Keep codes as strings to preserve leading zeros. Your application handles secret storage, rate limiting and replay protection.
+
+## Node.js and browser adapters
+
+`otp-io/crypto` selects the adapter through package exports. Use [`otp-io/crypto-node`](https://github.com/AlexXanderGrib/otp/blob/main/docs/api/crypto-node/README.md) for Node.js or [`otp-io/crypto-web`](https://github.com/AlexXanderGrib/otp/blob/main/docs/api/crypto-web/README.md) for Web Crypto if your bundler needs an explicit import. Web Crypto requires a secure context, such as HTTPS or localhost.
+
+The test suite includes [RFC 4226 counters](https://github.com/AlexXanderGrib/otp/blob/main/src/__tests__/hotp.test.ts) and [Google Authenticator examples](https://github.com/AlexXanderGrib/otp/blob/main/src/__tests__/google-authenticator.test.ts). [CI](https://github.com/AlexXanderGrib/otp/actions/workflows/test.yml) also checks an installed npm tarball in Node.js and bundles a browser entry.
+
+## Create a Google Authenticator enrollment URI
+
+Generate a unique secret for each enrollment. Pass the URI to your QR renderer and confirm the first code before enabling two-factor authentication. The URI contains the secret. Keep both out of logs and analytics.
+
+```typescript
+import { generateKey, getKeyUri } from "otp-io";
+import { randomBytes } from "otp-io/crypto";
+
 const secret = generateKey(randomBytes);
-
-// 4. Get key import url
 const url = getKeyUri({
   type: "totp",
   secret,
-  name: "User's Username",
-  issuer: "Your Site Name"
+  name: "alice@example.org",
+  issuer: "Example"
 });
-
-// 5. Show it to user as QR code - send it back to client
-// Get 6-digit code back from him, as confirmation of saving secret key
-
-const input = "...";
-
-const code = await totp(hmac, { secret });
-
-if (code === input) {
-  // 6. Done. User configured your key
-}
 ```
 
-## Import an enrollment URI
+## Parse an otpauth:// URI
 
 `parseKeyUri` accepts a string or a `URL`. It returns the account name, issuer, decoded secret and algorithm settings. HOTP includes the starting counter. TOTP includes the period in seconds.
 
@@ -83,24 +70,30 @@ Avoid colons in account names and issuers. Authenticator apps use a colon to sep
 import { HOTP, TOTP, parseKeyUri } from "otp-io";
 import { hmac } from "otp-io/crypto";
 
-const options = parseKeyUri(url);
-const token = options.type === "hotp"
-  ? new HOTP(hmac, options)
-  : new TOTP(hmac, options);
+export function readEnrollment(url: string) {
+  const options = parseKeyUri(url);
+  return options.type === "hotp"
+    ? new HOTP(hmac, options)
+    : new TOTP(hmac, options);
+}
 ```
 
 ## Allow for clock drift
 
 `window` counts **code steps in each direction**. Each step lasts `stepSeconds` seconds (30 by default). The library defaults to `window: 0`, so `TOTP.checkCode` accepts only the current step.
 
-For codes entered by hand, start with `window: 1`. This accepts the previous step if the code rolls over while someone types, and the next step if their device clock runs ahead. Set it on the instance or override it for one check.
+For codes entered by hand, consider `window: 1`. This accepts the previous step if the code rolls over while someone types, and the next step if their device clock runs ahead. Set it on the instance or override it for one check.
 
 Use an integer from 0 to 10. Larger windows accept more codes and take more work to check. The maximum of 10 allows up to 21 HMAC calculations per check.
 
 ```typescript
-const token = new TOTP(hmac, { secret, window: 1 });
-const accepted = await token.checkCode(input);
-const currentStepOnly = await token.checkCode(input, { window: 0 });
+import { TOTP, type SecretKey } from "otp-io";
+import { hmac } from "otp-io/crypto";
+
+export function verifyWithTolerance(secret: SecretKey, input: string) {
+  const token = new TOTP(hmac, { secret, window: 1 });
+  return token.checkCode(input);
+}
 ```
 
 ## Choose a key length
@@ -125,4 +118,9 @@ const secret = generateKey(randomBytes, HmacKeyLength[algorithm]);
 
 ## API reference
 
-[Browse the Markdown API reference](./docs/api/README.md)
+[Browse the Markdown API reference](https://github.com/AlexXanderGrib/otp/blob/main/docs/api/README.md)
+
+## Migrating from another library
+
+- [otplib vs otp-io](https://otp.xxhax.com/from-otplib/) covers verification results, time units and counter tolerances.
+- [OTPAuth vs otp-io](https://otp.xxhax.com/from-otpauth/) covers offset checks, default windows and HOTP counter updates.

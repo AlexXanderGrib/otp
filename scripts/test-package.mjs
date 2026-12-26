@@ -1,5 +1,13 @@
+import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdtempSync,
+  rmSync,
+  statSync,
+  writeFileSync
+} from "node:fs";
+import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -12,7 +20,12 @@ if (!tarball || extraArgs.length > 0) {
   throw new Error("Usage: npm run test:package -- path/to/otp-io.tgz");
 }
 
+const size = statSync(tarball).size;
+console.log(`npm tarball: ${size} bytes`);
+assert.ok(size <= 20 * 1024, "npm tarball exceeds 20 KiB");
+
 const consumer = `
+import * as otp from "otp-io";
 import { HmacAlgorithm, HmacKeyLength, TOTP, getKeyUri, importKey, parseKeyUri, totp, type Hmac } from "otp-io";
 import { hmac } from "otp-io/crypto";
 import { hmac as nodeHmac } from "otp-io/crypto-node";
@@ -20,6 +33,14 @@ import { hmac as webHmac } from "otp-io/crypto-web";
 import { hmac as browserHmac } from "otp-io/crypto-browser";
 
 async function check() {
+  for (const [name, value] of Object.entries(otp)) {
+    if (typeof value === "function" && value.name !== name) {
+      throw new Error("Minification changed the name of " + name);
+    }
+  }
+  if (otp.generateKey(size => new Uint8Array(size)).bytes.length !== 20) {
+    throw new Error("Unexpected default key size");
+  }
   if (hmac !== nodeHmac || browserHmac !== webHmac) {
     throw new Error("Unexpected crypto adapter resolution");
   }
@@ -93,12 +114,25 @@ try {
     { cwd: directory, stdio: "inherit" }
   );
 
+  const require = createRequire(join(directory, "consumer.cjs"));
+  const pkg = require("otp-io/package.json");
+  assert.deepEqual(pkg.dependencies ?? {}, {});
+  for (const path of [
+    "src",
+    "docs",
+    "coverage",
+    "examples",
+    "dist/__tests__"
+  ]) {
+    assert.ok(!existsSync(join(directory, "node_modules/otp-io", path)), path);
+  }
+
   writeFileSync(join(directory, "consumer.cts"), consumer);
   writeFileSync(
     join(directory, "consumer.mts"),
     `
 // @ts-expect-error The ESM entry point has named exports only.
-import otp from "otp-io";
+import defaultOtp from "otp-io";
 ${consumer}`
   );
 
