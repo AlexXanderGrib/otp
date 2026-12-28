@@ -1,6 +1,6 @@
 # 2FA code generator
 
-Generate live TOTP codes from a Base32 secret or an `otpauth://` link. This 2fa.live alternative runs in your browser and refreshes each code as it expires.
+Generate live 2FA codes from a Base32 key or `otpauth://` link. Check up to 50 TOTP codes with individual countdowns in your browser.
 
 ## How to get a 2FA code
 
@@ -10,11 +10,19 @@ Generate live TOTP codes from a Base32 secret or an `otpauth://` link. This 2fa.
 
 Use the key issued by the service you are testing. A newly generated random key cannot recover access to an existing account. For everyday sign-ins, keep your real keys in a trusted authenticator.
 
-## A local alternative to 2fa.live
+## Compare a key and a TOTP link
 
-If you use 2fa.live to turn a setup key into a six-digit code, the same workflow works here. You can also paste a TOTP URI to avoid guessing the settings. Each row has its own expiry timer. Invalid rows stay in place so codes never shift to another account.
+Keep the public example on line 1. On line 2, paste the sample setup link from the [QR code generator](otpauth-qr-code.md#what-does-the-link-contain). Select **Get codes**. Both should match. Edit the keys and set eight digits. Run again and only the first code expands.
+
+**Copy all** stays disabled if any row is invalid. Remove blank lines and fix the flagged keys before copying.
 
 The page uses Web Crypto on your device. It does not put keys in requests, page URLs or browser storage. Clipboard history and browser extensions can still expose copied data. Never send a setup key to someone asking for a login code.
+
+## Why is my OTP different?
+
+- **Wrong key format.** Enter the Base32 setup key, not a password, recovery code or previous OTP. Base32 uses letters A–Z and digits 2–7.
+- **Clock drift.** Enable automatic time on both devices. A code copied just before rollover may already have expired when it reaches the server.
+- **Different settings.** Check the algorithm, digits and period. A bare key uses SHA-1, six digits and 30 seconds. HOTP uses a [counter](hotp.md) and has no expiry timer.
 
 ## Generate TOTP in TypeScript
 
@@ -47,10 +55,6 @@ console.log(result.code, result.remaining); // 287082 1
 
 Omit the fixed date for live use. Update the countdown from the device clock and calculate a new code when the step changes. Keep the result as a string to preserve leading zeros.
 
-## Why is my OTP different?
-
-- **Wrong key format.** Enter the Base32 setup key, not a password, recovery code or previous OTP. Base32 uses letters A–Z and digits 2–7.
-- **Clock drift.** Enable automatic time on both devices. A code copied just before rollover may already have expired when it reaches the server.
-- **Different settings.** Check the algorithm, digits and period. A bare key uses SHA-1, six digits and 30 seconds. HOTP uses a [counter](hotp.md) and has no expiry timer.
-
 Setting up a test account? Create its enrollment link with the [2FA QR code generator](otpauth-qr-code.md). For a sign-in flow, [verify TOTP on the server](totp.md#verify-on-the-server).
+
+See how to [require TOTP after sign-in with Passport.js and Express](passport-totp.md).

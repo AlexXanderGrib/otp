@@ -1,6 +1,6 @@
 # 2FA QR code generator
 
-Create an `otpauth://` link and a scannable QR code for Google Authenticator or another 2FA app. Configure TOTP or HOTP and download an SVG locally.
+Turn a Base32 key into a QR code for Google Authenticator. Create a TOTP or HOTP `otpauth://` link and download the SVG in your browser.
 
 ## How to create a 2FA QR code
 
@@ -9,6 +9,8 @@ Create an `otpauth://` link and a scannable QR code for Google Authenticator or 
 3. Scan the QR code in your authenticator, or copy the link into an app that supports importing it. Confirm the first OTP with the service before enabling two-factor authentication.
 
 **Protect the QR code like the key itself.** Anyone who scans it can generate the same codes. The SVG and setup link contain the secret. Keep them out of public issue reports, logs and shared folders.
+
+Scan the public example as a test entry. Find `alice` under `Example` and compare its six digits with the [live TOTP example](2fa-generator.md) during the same 30-second interval. Delete the test entry afterwards.
 
 ## Choose compatible settings
 
@@ -23,6 +25,12 @@ In `otpauth://totp/Example:alice`, the host selects TOTP and the label identifie
 ```text
 otpauth://totp/Example:alice?secret=GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ&issuer=Example&period=30&algorithm=SHA1&digits=6
 ```
+
+## Why does the app reject the QR code?
+
+Check that the app supports the selected OTP type. Avoid colons inside the issuer or account name and keep the entire white border visible. If scanning works but the codes differ, [inspect the URI settings](uris.md#parse-a-uri) or compare the public example in the [2FA code generator](2fa-generator.md).
+
+On one phone? If your app supports [manual setup](google-authenticator.md#pair-the-device), enter the Base32 key and choose time-based mode for TOTP. Generating a new key here cannot restore a lost account.
 
 ## Generate a QR code in TypeScript
 
@@ -65,6 +73,4 @@ const secret = generateKey(randomBytes, HmacKeyLength.sha1);
 console.log(secret.bytes.length); // 20
 ```
 
-## Why does the app reject the QR code?
-
-Check that the app supports the selected OTP type. Avoid colons inside the issuer or account name and keep the entire white border visible. If scanning works but the codes differ, [inspect the URI settings](uris.md#parse-a-uri) or compare the public example in the [2FA code generator](2fa-generator.md).
+See how to [require TOTP after sign-in with Passport.js and Express](passport-totp.md).

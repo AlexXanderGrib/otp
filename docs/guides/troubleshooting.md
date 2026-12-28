@@ -34,3 +34,7 @@ Check `globalThis.isSecureContext` and `globalThis.crypto?.subtle`. If a bundler
 ## The app rejects a QR code
 
 Pass the raw URI to a local QR renderer exactly once. Check for [issuer mismatches](uris.md#validate-labels-and-settings) or embedded colons. Start with the default TOTP settings and a new pending enrollment.
+
+Use the [2FA QR code generator](otpauth-qr-code.md) to test a setup link and preview the QR code with sample data.
+
+Scan the public example as a test entry. Find `alice` under `Example` and compare its six digits with the [live TOTP example](2fa-generator.md) during the same 30-second interval. Delete the test entry afterwards.

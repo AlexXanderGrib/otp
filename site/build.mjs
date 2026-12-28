@@ -38,17 +38,21 @@ const guides = {
   ],
   "2fa-generator": [
     "2FA codes",
-    "2FA Code Generator – Live TOTP Authenticator Online"
+    "2FA Code Generator – Live TOTP from a Base32 Key"
   ],
   "otpauth-qr-code": [
     "2FA QR codes",
-    "2FA QR Code Generator – Create otpauth:// Links for TOTP & HOTP"
+    "2FA QR Code Generator for Google Authenticator – TOTP & HOTP"
   ],
   totp: ["TOTP", "Generate and verify TOTP codes in TypeScript"],
   hotp: ["HOTP", "Generate and verify HOTP codes in TypeScript"],
   "google-authenticator": [
     "Google Authenticator",
     "Set up Google Authenticator with Node.js"
+  ],
+  "passport-totp": [
+    "Passport.js + TOTP",
+    "Add TOTP 2FA to Passport.js sign-in with Express"
   ],
   uris: ["otpauth:// URIs", "Build and parse otpauth:// URIs in TypeScript"],
   runtimes: ["Node.js & Web Crypto", "Node.js and browser Web Crypto adapters"],

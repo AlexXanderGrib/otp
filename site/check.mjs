@@ -72,16 +72,25 @@ for (const { prefix } of locales) {
     assert(html?.includes(`type="module" src="/${entry}.js"`), path);
     const article = html.match(/<article[\s\S]*?<\/article>/)[0];
     assert(article.includes("<noscript>") && !article.includes("<form"), path);
+    assert(
+      article.indexOf('id="widget"') > 0 &&
+        article.indexOf('id="widget"') < article.indexOf("<h2"),
+      path
+    );
+    assert(article.includes(`href="${prefix}/passport-totp/"`), path);
     const app = JSON.parse(
       html.match(/<script type="application\/ld\+json">(.+?)<\/script>/)[1]
     );
     assert.equal(app.url, origin + path);
+    const result = search.find(([, url]) => url === path);
+    assert(result, path);
+    assert.equal(app.description, result[2], path);
+    assert(app.description.includes("Base32"), path);
     assert.equal(app.inLanguage, html.match(/<html lang="([^"]+)"/)[1]);
     assert.match(html, new RegExp(`id="${field}"[^>]+autocomplete="off"`));
-    assert(
-      search.some(([, url]) => url === path),
-      path
-    );
+    const guide = assets.get(prefix + "/passport-totp/");
+    const body = guide.match(/<article[\s\S]*?<\/article>/)[0];
+    assert(body.includes(`href="${path}"`), path);
   }
 }
 const { run } = await import("./output/demo.js");
@@ -127,6 +136,7 @@ for (const [path, content] of assets) {
     for (const [, href] of content
       .match(/<article[\s\S]*?<\/article>/)[0]
       .matchAll(/href="(\/[^"]*)"/g)) {
+      assert(!/[?&](secret|code|key)=/i.test(href), path);
       assert(
         href.startsWith(prefix + "/"),
         path + " points outside locale to " + href

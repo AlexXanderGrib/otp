@@ -27,6 +27,17 @@ The two guides under /tools/ include static instructions and code examples. Only
 - At /tools/otpauth-qr-code/, decode the example SVG offline and compare it to the example URI. Switch to HOTP and check that the counter replaces the period. Clear the fields and check that the download and setup link disappear.
 - Check both pages in the network inspector. Editing values and generating codes should make no HTTP requests. Test narrow screens and right-to-left labels. Use public examples only.
 
+## Test the Passport.js guide
+
+Run this additional check after building the package. The test dependencies stay under site/node_modules and are excluded from the static build and npm package.
+
+```sh
+npm install --prefix site --no-save --no-package-lock --ignore-scripts express@5.3.0 express-session@1.19.0 passport@0.7.0 supertest@7.3.2 @electric-sql/pglite@0.6.4
+node site/check-passport.mjs
+```
+
+The check runs the guide’s JavaScript blocks together against Express, Passport, express-session and an in-memory PostgreSQL database. A local Passport strategy stands in for the provider. It exercises the session boundary and concurrent code submissions without external credentials. Provider validation, production session storage, CSRF protection, rate limits and key management remain application responsibilities.
+
 ## Publish
 
 Deploy the static assets to the existing **otp-io** Cloudflare Worker using an authorized Wrangler session for the account that owns xxhax.com. The custom domain **otp.xxhax.com** is managed in Workers & Pages under Settings → Domains & Routes. The Workers subdomain and preview URLs are disabled. The Yandex ownership TXT record must remain on the subdomain.
